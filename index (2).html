@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<link rel="manifest" href="manifest-v3.webmanifest">
+<link rel="icon" href="icono-v3-192.png">
+<title>Ajustes de campo VRV REYQ-X</title>
+<meta name="claude:search" content="Guía interactiva en español de los ajustes de campo de la unidad exterior VRV REYQ-X de recuperación de calor: Modo 1 (monitoreo) y Modo 2 (programación) con el código de cada parámetro, valores de fábrica y la secuencia de botones BS1, BS2 y BS3. Tiene un buscador donde se escribe lo que se quiere ver (por ejemplo último código de error) y muestra el parámetro. Explica cada parámetro de medición y cada código de error con las piezas afectadas, dónde están y qué hacen. Incluye decodificador de códigos de error con sub-código y ubicación (maestra, esclava, sistema, interior), un simulador del display de 7 segmentos de la placa, buscador y registro de los valores programados en la unidad.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: herramienta de campo, clara y directa, para técnico con guantes al pie de la unidad.
+   IDEA: la placa principal A1P — display de 7 segmentos + botones BS1/BS2/BS3.
+   PICTURE: el simulador del display, grande y funcional, arriba.
+   COLOUR and TYPE: blanco/negro + rojo señal LED; Archivo ancho para títulos.
+   LAYOUT: simulador arriba, pestañas Modo 1 / Modo 2 / Navegación, tarjetas por código. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#eee);--mut:light-dark(#5d5d5d,#a4a4a4);--line:light-dark(#dcdcdc,#2c2c2c);--card:light-dark(#f6f6f6,#171717);--red:#e4002b;--led:#ff2d3b;--ok:light-dark(#0a6b3a,#4cc985)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1,h2{font-stretch:112%;font-weight:800;line-height:1.05;text-wrap:balance;margin:0}
+button,input,select{font:inherit;font-size:16px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+.ask{padding-top:env(safe-area-inset-top)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.ask{background:var(--ink);color:var(--bg)}
+.ask .band{padding-block:22px}
+.ask h2{font-size:clamp(22px,3vw,30px);margin-bottom:12px}
+.af{display:flex;flex-wrap:wrap;gap:10px}
+.af input{flex:1 1 260px;min-height:56px;border-radius:12px;border:0;padding:0 16px;font-size:18px;background:var(--bg);color:var(--ink)}
+.go{min-height:56px;padding:0 26px;border-radius:12px;border:0;background:var(--red);color:#fff;font-weight:800;font-size:18px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid currentColor;background:none;color:inherit;font-size:15px;cursor:pointer}
+#ans{margin-top:16px;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));color:var(--ink)}
+#ans:empty{display:none}
+#ans .lead{grid-column:1/-1;color:var(--bg);font-size:15px;margin:0}
+#ans .c{border-top-color:var(--red)}
+</style>
+<section class="ask"><div class="band">
+  <h1 style="font-size:clamp(26px,4vw,40px);margin-bottom:6px">Ajustes de campo VRV REYQ-X</h1>
+  <h2>¿Qué quieres buscar?</h2>
+  <form class="af" id="askf"><input id="askq" placeholder="Ej.: último código de error, dónde está R21T, hacer vacío" aria-label="Qué quieres buscar" autocomplete="off"><button class="go" type="submit">Buscar</button></form>
+  <div class="chips" id="chips"></div>
+  <div id="ans" aria-live="polite"></div>
+</div></section>
+
+<style>
+.top{border-top:0}
+.hd{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between}
+h1{font-size:clamp(30px,5vw,48px)}
+.plate{color:var(--mut);font-size:14px}
+.plate b{color:var(--ink)}
+.sim{margin-top:22px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:stretch}
+.pcb{background:#0f2418;border-radius:14px;padding:22px;color:#cfe;display:flex;flex-direction:column;gap:18px;box-shadow:inset 0 0 0 2px #1d3d2a}
+.disp{background:#120203;border-radius:8px;padding:18px 16px;display:flex;justify-content:center;gap:6px;box-shadow:inset 0 3px 10px #000}
+.dg{font:700 clamp(54px,11vw,92px)/1 "Courier New",monospace;color:var(--led);text-shadow:0 0 14px #ff2d3b99;width:.75em;text-align:center;position:relative}
+.dg.off{color:#2a0608;text-shadow:none}
+.dg .dp{position:absolute;right:-.12em;bottom:.02em;font-size:.6em}
+.blink{animation:bl .7s steps(2) infinite}@keyframes bl{50%{opacity:.15}}
+.btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.bs{min-height:72px;border-radius:10px;border:0;background:#e9ece6;color:#111;font-weight:800;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 4px 0 #8b928a;touch-action:manipulation;user-select:none}
+.bs:active{transform:translateY(3px);box-shadow:0 1px 0 #8b928a}
+.bs small{display:block;font-weight:500;font-size:13px}
+.bs i{position:absolute;left:0;bottom:0;height:5px;background:var(--red);width:0}
+.st{font-size:15px;color:#bfe0c9;min-height:3.2em}
+.side{border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.side h2{font-size:22px}
+.side ol{margin:0;padding-inline-start:1.2em}.side li{margin:4px 0}
+.k{display:inline-block;background:var(--ink);color:var(--bg);border-radius:5px;padding:0 6px;font-weight:700;font-size:14px;white-space:nowrap}
+.note{font-size:13px;color:var(--mut)}
+@media(max-width:820px){.sim{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band top">
+  <div class="hd">
+    <h2 style="font-size:24px">Simulador de la placa</h2>
+    <div class="plate">Unidad: <b>REYQ168XAYDU</b> · 460 V 3~ · R-410A <b>25.8 lb</b> de fábrica · fab. 2019.11</div>
+  </div>
+  <div class="sim">
+    <div class="pcb" aria-label="Simulador de la placa A1P">
+      <div class="disp" id="disp" aria-live="polite"></div>
+      <div class="btns">
+        <button class="bs" id="b1">BS1<small>MODE · mantener 5 s = Modo 2</small><i id="hold"></i></button>
+        <button class="bs" id="b2">BS2<small>SET</small></button>
+        <button class="bs" id="b3">BS3<small>RETURN</small></button>
+      </div>
+      <div class="st" id="st"></div>
+    </div>
+    <div class="side">
+      <h2>Cómo se usan los botones</h2>
+      <ol>
+        <li><span class="k">BS1</span> una vez → <b>Modo 1</b> (solo ver). Mantener <b>5 s</b> → <b>Modo 2</b> (programar).</li>
+        <li><span class="k">BS2</span> el número de veces del código. Ej.: [2-18] = 18 pulsaciones.</li>
+        <li><span class="k">BS3</span> muestra el valor actual.</li>
+        <li>Solo Modo 2: <span class="k">BS2</span> cambia el valor → <span class="k">BS3</span> lo fija → <span class="k">BS3</span> otra vez para que empiece a operar.</li>
+        <li><span class="k">BS1</span> sale (en Modo 2, dos veces vuelve al estado normal).</li>
+      </ol>
+      <p class="note">Los ajustes se hacen siempre en la unidad <b>maestra</b>. Encienda la unidad 6 h antes de operar (calentador del cárter). Si se pierde, pulse BS1 para volver al display apagado. Las lecturas del Modo 1 en el simulador son de ejemplo.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .band{padding-block:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tab{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--ink);background:none;color:var(--ink);font-weight:700;cursor:pointer}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg)}
+#q{flex:1 1 220px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);color:var(--ink)}
+.chk{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--mut)}
+.chk input{width:20px;height:20px}
+@media(max-width:600px){.bar{position:static}}
+</style>
+
+
+<div class="bar"><div class="band" role="tablist">
+  <button class="tab" role="tab" data-t="m1" aria-selected="true">Modo 1 · Ver</button>
+  <button class="tab" role="tab" data-t="m2" aria-selected="false">Modo 2 · Programar</button>
+  <button class="tab" role="tab" data-t="err" aria-selected="false">Errores · Sub-código</button>
+  <button class="tab" role="tab" data-t="pz" aria-selected="false">Piezas · Ubicación</button>
+  <input id="q" type="search" placeholder="Buscar código o palabra (ej. 2-20, E3, termistor)" aria-label="Buscar">
+  <label class="chk"><input type="checkbox" id="onlyChg"> Solo cambiados</label>
+</div></div>
+
+<style>
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px}
+.c{background:var(--card);border-radius:12px;padding:16px 16px 14px;border-top:4px solid var(--ink);display:flex;flex-direction:column;gap:8px}
+.c.w{border-top-color:var(--red)}
+.ch{display:flex;gap:12px;align-items:baseline}
+.code{font:800 30px/1 Archivo;font-stretch:115%;white-space:nowrap}
+.nm{font-weight:700;line-height:1.25}
+.tag{font-size:13px;font-weight:700;padding:1px 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.tv{color:var(--mut)}.tp{color:var(--ok)}
+.d{margin:0;font-size:15px}
+.opts{margin:0;padding:0;list-style:none;font-size:14px;border-top:1px solid var(--line)}
+.opts li{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:6px;padding:4px 0;border-bottom:1px solid var(--line)}
+.opts b{font-variant-numeric:tabular-nums;text-align:right}
+.opts .df{font-weight:700}
+.opts .df::after{content:" · fábrica";color:var(--ok);font-weight:700}
+.warn{font-size:14px;background:light-dark(#fde8ec,#3a0c14);border-radius:8px;padding:8px 10px}
+.seq{font-size:13px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:auto}
+.row select{min-height:44px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 8px;flex:1 1 180px}
+.sb{min-height:44px;border-radius:8px;border:1.5px solid var(--ink);background:none;color:var(--ink);font-weight:700;padding:0 14px;cursor:pointer}
+.chg{color:var(--red);font-weight:700;font-size:13px}
+.empty{color:var(--mut);padding:30px 0}
+.wide{grid-column:1/-1}
+.dt{margin:0;display:grid;gap:6px;font-size:14px}
+.dt b{display:block;font-size:13px;color:var(--mut);font-weight:700}
+.dt ul{margin:2px 0 0;padding-inline-start:1.1em}
+details.more{border-top:1px solid var(--line);padding-top:6px}
+details.more summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center}
+.pl{display:flex;flex-wrap:wrap;gap:6px}
+.pb{min-height:36px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px;padding:2px 10px;cursor:pointer;text-align:left}
+.pb b{font-variant-numeric:tabular-nums}
+.pair{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}
+.pair .dec{grid-template-columns:minmax(0,1fr)}
+.pr{border-top-color:#0b5cd6}
+.pdisp{background:#120203;border-radius:8px;padding:12px;display:flex;justify-content:center;gap:4px}
+.pdisp span{font:700 54px/1 "Courier New",monospace;color:var(--led);text-shadow:0 0 12px #ff2d3b99;width:.75em;text-align:center}
+.pq{font-weight:700;margin:0}
+.pl2{font-size:13px;font-weight:700;color:var(--mut)}
+.pin{display:flex;flex-direction:column;gap:4px}
+.pin input{min-height:52px;width:100%;border:2px solid #0b5cd6;border-radius:10px;padding:0 14px;font-size:22px;font-weight:800;background:var(--bg);color:var(--ink);text-transform:uppercase}
+.ptop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;line-height:1.3}
+.ptop .loc{font-size:18px}
+.po{display:grid;gap:8px}
+.po button{min-height:48px;text-align:left;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px;padding:8px 12px;cursor:pointer}
+.po button.ok{border-color:var(--ok);background:light-dark(#e6f4ea,#0f2418)}.po button.no{border-color:var(--red);background:light-dark(#fde8ec,#3a0c14)}
+.pres{font-weight:800;font-size:17px}.pres.ok{color:var(--ok)}.pres.no{color:var(--red)}
+.pscore{font-size:14px;color:var(--mut)}
+@media(max-width:820px){.pair{grid-template-columns:minmax(0,1fr)}}
+.sr{cursor:pointer;border-radius:6px}.sr:hover,.sr[aria-expanded=true]{background:light-dark(#eef0f3,#222)}
+.sublist li.sx{display:block;padding:8px 0 12px}
+.sd{display:flex;flex-direction:column;gap:8px;font-size:15px}
+.sdh{font-weight:800;font-size:17px;line-height:1.3}
+.sdk{border-radius:8px;padding:8px 10px;background:light-dark(#f0f0f0,#1f1f1f)}
+.sdk>b{display:block;font-size:13px;color:var(--mut);margin-bottom:2px}
+.sdk ul{margin:2px 0 0;padding-inline-start:1.1em}
+.sublist .sd li,.sublist .dt li{display:list-item;padding:2px 0;border:0}
+.sdk.cq{background:light-dark(#fde8ec,#3a0c14)}
+.sdk.sol{background:light-dark(#eef6f0,#0f2418)}
+.sdp{border-top:1px solid var(--line);padding-top:6px;margin-top:6px}.sdp:first-of-type{border-top:0;margin-top:0;padding-top:0}
+.lim{font-size:14px;background:light-dark(#fff4e0,#2e2208);border-radius:8px;padding:8px 10px}
+.views{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.vw{background:var(--card);border-radius:12px;padding:12px}
+.vw h3{margin:0 0 6px;font-size:16px}
+.vw svg{width:100%;height:auto;display:block}
+.mk{cursor:pointer}.mk circle{fill:var(--red);stroke:#fff;stroke-width:2}.mk text{fill:#fff;font:700 10px Archivo,sans-serif;pointer-events:none}
+.mk.on circle{fill:#ffd400;stroke:#111}.mk.on text{fill:#111}
+.zn{fill:none;stroke:var(--red);stroke-dasharray:5 4;stroke-width:2}
+.pd{border-top-color:var(--red)}
+@media(max-width:700px){.views{grid-template-columns:minmax(0,1fr)}}
+.dec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px;border-top-color:var(--red)}
+.dec input{min-height:52px;width:100%;border:2px solid var(--ink);border-radius:10px;padding:0 14px;font-size:22px;font-weight:800;letter-spacing:.04em;background:var(--bg);color:var(--ink);text-transform:uppercase}
+.res{display:flex;flex-direction:column;gap:6px}
+.loc{display:inline-block;background:var(--red);color:#fff;font-weight:800;border-radius:8px;padding:4px 10px;width:fit-content}
+.loc.SIS,.loc.I,.loc.BS{background:var(--ink);color:var(--bg)}
+.how{margin:0;padding-inline-start:1.2em;font-size:15px}
+.sublist{margin:0;padding:0;list-style:none;font-size:14px;border-top:1px solid var(--line)}
+.sublist li{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.sublist b{font-variant-numeric:tabular-nums}
+.lc{font-size:12px;font-weight:700;white-space:nowrap;color:var(--mut)}.lc.M,.lc.S1,.lc.S2{color:var(--red)}
+.sol{font-size:14px;background:light-dark(#eef6f0,#0f2418);border-radius:8px;padding:8px 10px}
+@media(max-width:700px){.dec{grid-template-columns:minmax(0,1fr)}}
+.foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-top:1px solid var(--line)}
+</style>
+<main class="band">
+  <div class="list" id="list"></div>
+</main>
+<section class="band foot">
+  <button class="sb" id="copy">Copiar registro de esta unidad</button>
+  <button class="sb" id="reset">Borrar registro</button>
+  <span class="note" id="msg"></span>
+  <p class="note" style="flex-basis:100%">Fuente: Manual de servicio Daikin SiUS371901E (sección 2.5, págs. 195–216; códigos y sub-códigos sección 3.1–3.2, págs. 236–251) e Instalación 3P477778-7J. El registro de valores se guarda solo en este navegador. Los ajustes marcados en rojo detienen equipos, abren válvulas o aplican alta tensión: úselos solo sabiendo lo que hacen.</p>
+</section>
+
+<script>
+{
+const R=(a,b,f)=>Array.from({length:b-a+1},(_,i)=>[a+i,f(a+i)]);
+const F2C={'-15':-26.1,'-10':-23.3,'-5':-20.5,'0':-17.7,'5':-15,'10':-12.2,'15':-9.4,'20':-6.6,'25':-3.8,'30':-1.1,'35':1.6,'40':4.4,'45':7.2,'50':10,'55':12.7,'60':15.5,'65':18.3};
+const fc=f=>`${f}°F (${F2C[f]}°C)`;
+const TE=[[0,'Auto 6–17°C (42.8–62.6°F)'],[2,'6°C (42.8°F)'],[3,'7°C (44.6°F)'],[4,'8°C (46.4°F)'],[5,'9°C (48.2°F)'],[6,'10°C (50.0°F)'],[7,'11°C (51.8°F)']];
+const ONF=[[0,'OFF (desactivado)'],[1,'ON (activado)']];
+const CONF=[[0,'Eco'],[1,'Suave (Mild)'],[2,'Rápido (Quick)'],[3,'Potente (Powerful)']];
+
+const M1=[
+[0,'Maestra o esclava','0 = esta unidad es la maestra · 1 = esclava 1 · sin indicación = indefinido. Los ajustes del Modo 2 se hacen en la maestra.','—'],
+[1,'Estado de bajo ruido','1 = operando con restricción de bajo ruido · 0 = sin restricción.','0/1'],
+[2,'Estado de limitación de consumo','1 = operando con limitación de consumo (demanda) · 0 = sin limitación.','0/1'],
+[5,'Posición actual del objetivo Te','Paso actual del objetivo de temperatura de evaporación.','pos.'],
+[6,'Posición actual del objetivo Tc','Paso actual del objetivo de temperatura de condensación.','pos.'],
+[10,'Unidades interiores conectadas','Total de interiores que reconoce el sistema. Si no coincide con lo instalado, revisar cableado F1/F2.','unid.'],
+[13,'Unidades exteriores conectadas','Total de exteriores reconocidas. Si no coincide, revisar cableado entre exteriores (Q1/Q2).','unid.'],
+[17,'Último código de error','El display alterna cada 1 s el código principal (ej. E3) y el sub-código (ej. 02). El sub-código dice la causa y en qué unidad: maestra, esclava 1, esclava 2 o sistema. Sirve aunque el error se haya borrado en el control. Decodifíquelo en la pestaña Errores.','código + sub'],
+[18,'Penúltimo código de error','Segundo error más reciente, con su sub-código alternando igual que [1-17].','código + sub'],
+[19,'Antepenúltimo código de error','Tercer error más reciente, con su sub-código alternando igual que [1-17].','código + sub'],
+[40,'Confort en enfriamiento actual','Valor vigente de [2-81]: 0 Eco · 1 Suave · 2 Rápido · 3 Potente.','0–3'],
+[41,'Confort en calefacción actual','Valor vigente de [2-82]: 0 Eco · 1 Suave · 2 Rápido · 3 Potente.','0–3'],
+[42,'Presión alta (sensor)','Lectura actual del sensor de alta presión.','psi'],
+[43,'Presión baja (sensor)','Lectura actual del sensor de baja presión.','psi'],
+[44,'Velocidad del compresor','Frecuencia actual del compresor inverter.','Hz'],
+[45,'Apertura EEV intercambiador (superior)','Pulsos ÷ 10. Ej.: 48 = 480 pulsos.','pulsos÷10'],
+[46,'Apertura EEV intercambiador (inferior)','Pulsos ÷ 10.','pulsos÷10'],
+[47,'Termistor de descarga','Temperatura de la línea de descarga.','°F'],
+[49,'Termistor cuerpo del compresor','Temperatura del cuerpo del compresor.','°F'],
+[50,'Termistor de aire exterior','Temperatura ambiente exterior.','°F'],
+[51,'Termistor de succión del compresor','Temperatura de succión.','°F'],
+[52,'Termistor gas de subenfriamiento','Temperatura del gas del intercambiador de subenfriamiento.','°F'],
+[53,'Termistor gas intercambiador (superior)','Temperatura de gas del serpentín superior.','°F'],
+[54,'Termistor gas intercambiador (inferior)','Temperatura de gas del serpentín inferior.','°F'],
+[55,'Termistor de deshielo (deicer)','Temperatura del termistor de descongelación.','°F'],
+[56,'Horas de marcha del compresor','Horas ÷ 100. Ej.: 152 = 15 200 h.','h÷100']];
+const DEMO={0:0,1:0,2:0,5:3,6:2,10:8,13:1,17:['E3','02'],18:['U4','01'],19:['J3','16'],40:1,41:1,42:385,43:118,44:62,45:48,46:45,47:162,49:140,50:41,51:44,52:47,53:52,54:51,55:39,56:152};
+
+// [código, nombre, descripción, opciones, valor de fábrica, aviso]
+const M2=[
+[0,'Selección Frío/Calor unificada','Solo se usa con el selector opcional KRC19-26A, para que varios sistemas cambien frío/calor como una sola zona.',[[0,'Individual (cada sistema decide)'],[1,'Maestra unificada'],[2,'Esclava unificada']],0],
+[2,'Dirección bajo ruido / demanda','Dirección para el adaptador externo DTA104A61/62. Debe ser igual a los DIP de esa placa (hasta 10 sistemas por F1F2 OUT/D). Requiere también [2-12]=1.',R(0,31,v=>'Dirección '+v),0],
+[5,'Ventilador interior forzado en H','Revisión de cableado cruzado: todas las interiores conectadas giran en alta para ver cuál falta.',[[0,'Operación normal'],[1,'Ventilador interior en H']],0,'No vuelve solo a 0 al salir del Modo 2: regréselo a 0 al terminar.'],
+[6,'Termostato forzado ON','Fuerza a todas las interiores a pedir (modo prueba).',[[0,'Operación normal'],[1,'Termostato forzado ON']],0,'No vuelve solo a 0 al salir del Modo 2.'],
+[8,'Te objetivo en enfriamiento','Temperatura de evaporación objetivo durante enfriamiento. Trabaja junto con [2-81].',TE,0],
+[9,'Tc objetivo en calefacción','Temperatura de condensación objetivo durante calefacción. Trabaja junto con [2-82].',[[0,'Auto 38–46°C (100.4–114.8°F)'],[1,'41°C (105.8°F)'],[3,'43°C (109.4°F)'],[6,'46°C (114.8°F)']],0],
+[12,'Entrada externa bajo ruido / demanda','Habilita recibir la señal del adaptador DTA104A61/62 (debe estar instalado).',[[0,'No'],[1,'Sí']],0],
+[13,'Dirección AIRNET','Dirección única 1–63 por sistema para AIRNET / Service Checker. Duplicada = error UC en el control central.',R(0,63,v=>'Dirección '+v),null],
+[16,'Bloqueo bomba de calor 1 (calentador aux. Tipo I)','Con ON la calefacción por bomba de calor queda siempre bloqueada y funciona el calentador auxiliar.',ONF,0],
+[18,'Alta presión estática del ventilador exterior','Aumenta la presión estática del ventilador exterior (descarga con ducto).',ONF,0],
+[20,'Carga adicional de refrigerante','Arranca la operación de carga (con compresor). Se detiene con BS3 o sola a los 30 min; reactívela si falta.',[[0,'OFF'],[1,'ON – cargar refrigerante']],0,'Opera el compresor. Pulse BS3 al completar la carga calculada.'],
+[21,'Recuperación de refrigerante / vacío','Abre las válvulas necesarias para recuperar o hacer vacío (sin compresor). Se sale con BS3.',[[0,'OFF'],[1,'ON – recuperación/vacío']],0,'Si no pulsa BS3 el sistema se queda en este modo.'],
+[22,'Bajo ruido nocturno automático','Activa el bajo ruido nocturno y su nivel (3 es el más silencioso). Horario en [2-26] y [2-27].',[[0,'OFF'],[1,'Nivel 1'],[2,'Nivel 2'],[3,'Nivel 3']],0],
+[25,'Nivel bajo ruido por señal externa','Nivel aplicado cuando llega la señal del DTA104A61/62 (requiere [2-12]=1).',[[1,'Nivel 1'],[2,'Nivel 2'],[3,'Nivel 3']],2],
+[26,'Hora de inicio bajo ruido nocturno','Se usa con [2-22].',[[1,'Aprox. 8:00 PM'],[2,'Aprox. 10:00 PM'],[3,'Aprox. 12:00 AM']],2],
+[27,'Hora de fin bajo ruido nocturno','Se usa con [2-22].',[[1,'Aprox. 6:00 AM'],[2,'Aprox. 7:00 AM'],[3,'Aprox. 8:00 AM']],3],
+[28,'Revisión de transistores de potencia','La placa inverter saca 10 Hz por U/V/W sin compresor para saber si la falla es del compresor o de la placa.',[[0,'OFF'],[1,'ON (10 Hz)']],0,'Alta tensión: en XAYDU el bus llega a ±600 VDC. Desconecte U/V/W del compresor, use el módulo de prueba y espere a que se apaguen los LED de descarga. Regrese a 0 al terminar.'],
+[29,'Prioridad de capacidad','Permite cancelar temporalmente el bajo ruido si suben la alta presión, la descarga, la corriente o la temperatura de aletas.',ONF,0],
+[30,'Demanda 1 (señal externa)','Nivel de limitación de consumo para el paso 1 del DTA104A61/62.',R(1,8,v=>`Nivel ${v} (${55+v*5}%)`),3],
+[31,'Demanda 2 (señal externa)','Nivel de limitación de consumo para el paso 2.',[[1,'Nivel 1 (40%)'],[2,'Nivel 2 (50%)'],[3,'Nivel 3 (55%)']],1],
+[32,'Demanda permanente','Limita el consumo siempre, sin señal externa.',[[0,'OFF'],[1,'Sigue [2-30]'],[2,'Sigue [2-31]']],0],
+[34,'Velocidad ventilador interior (L tap)','Limita las interiores a velocidad baja según capacidad conectada y temperatura exterior (Ta). Condición A: diferencia media (aire − consigna) < 2.7°F; B: ≥ 5.4°F.',[[0,'L si capacidad conectada ≥ 130%'],[1,'L en calefacción si capacidad ≥ 130%'],[2,'Según control remoto (sin límite)'],[3,'Frío: L si Ta < 85.1°F y cond. A; vuelve si Ta > 90.5°F o cond. B'],[4,'Frío: L si Ta < 74.3°F y cond. A; vuelve si Ta > 79.7°F o cond. B'],[5,'Frío: L si Ta < 66.7°F y cond. A; vuelve si Ta > 72.1°F o cond. B'],[6,'Frío: L si Ta < 85.1°F; vuelve si Ta > 90.5°F'],[7,'Frío: L si Ta < 74.3°F; vuelve si Ta > 79.7°F'],[8,'Frío: L si Ta < 66.7°F; vuelve si Ta > 72.1°F']],0],
+[35,'Exterior más de 40 m (130 ft) abajo','Si la exterior está más baja que las interiores y la diferencia supera 40 m (130 ft), poner 0 (sube el Tc en calefacción).',[[0,'Más de 40 m (130 ft)'],[1,'Máx. 40 m (130 ft)']],1],
+[37,'Bloqueo bomba de calor 2 (calentador aux. Tipo II)','Modos 1–2: bloqueo por bornes A-B-C (Modo 2 para calentador que no necesita aire). Modos 3–6: bloqueo por temperatura exterior con [2-78]/[2-79].',[[0,'OFF'],[1,'Modo 1 (bornes ABC)'],[2,'Modo 2 (bornes ABC, sin flujo de aire)'],[3,'Modo 3 (= Modo 1 con A-C puenteado)'],[4,'Modo 4 (= Modo 1 con B-C puenteado)'],[5,'Modo 5 (= Modo 2 con A-C puenteado)'],[6,'Modo 6 (= Modo 2 con B-C puenteado)']],0],
+[38,'Emergencia: maestra fuera','Deshabilita permanentemente el compresor de la maestra o módulo único.',[[0,'Compresor habilitado'],[3,'Maestra OFF']],0,'Con un solo módulo (su REYQ168) el sistema queda sin compresor. Solo para reparación.'],
+[39,'Emergencia: esclava 1 fuera','Deshabilita la esclava 1 de un sistema multi. No aplica a un módulo único.',[[0,'Compresor habilitado'],[3,'Esclava 1 OFF']],0,'Reemplace la pieza dañada lo antes posible.'],
+[40,'Emergencia: esclava 2 fuera','Deshabilita la esclava 2 de un sistema multi. No aplica a un módulo único.',[[0,'Compresor habilitado'],[3,'Esclava 2 OFF']],0,'Reemplace la pieza dañada lo antes posible.'],
+[42,'Ruido del ventilador exterior','Cambia la velocidad de los ventiladores para reducir el ruido por interferencia entre exteriores.',[[0,'Estándar'],[1,'Modo A'],[2,'Modo B']],0],
+[45,'Enfriamiento a baja temperatura ambiente','No aplica con caja BS múltiple.',[[0,'No disponible'],[1,'Disponible']],0],
+[47,'Te objetivo en recuperación de calor','Temperatura de evaporación objetivo en operación simultánea frío/calor. Trabaja junto con [2-81].',TE,0],
+[49,'Exterior más de 50 m (164 ft) arriba','Si la exterior está más alta y la diferencia supera 50 m (164 ft), poner 1 (máx. 90 m / 295 ft).',[[0,'OFF (máx. 50 m / 164 ft)'],[1,'ON (máx. 90 m / 295 ft)']],0],
+[51,'Secuencia maestra / esclava (multi)','Normalmente automática. Fijar manual solo si hace falta (p. ej. AIRNET). Dos módulos con el mismo estado = error U7.',[[0,'Automática'],[1,'Forzada maestra'],[2,'Forzada esclava 1'],[3,'Forzada esclava 2']],0],
+[60,'Horno de gas','Poner 1 si hay horno de gas conectado.',[[0,'Sin horno de gas'],[1,'Con horno de gas']],0],
+[62,'Aprendizaje de capacidad','Ajusta la operación para capacidad más estable; puede reaccionar más lento a cambios grandes de carga.',[[0,'OFF'],[1,'Ajuste en frío'],[2,'Ajuste en calor'],[3,'Frío y calor']],0],
+[71,'Tiempo de conmutación de caja BS','Toda la tubería entre BS e interiores debe ser menor de 9.7 m (32 ft).',[[0,'Estándar'],[1,'Aprox. 4 minutos']],0],
+[78,'Temperatura de bloqueo bomba de calor','Debajo de esta temperatura exterior se bloquea la bomba de calor (si el modo de bloqueo está activo).',[...[-15,-10,-5,0,5,10,15,20,25,30,35,40,45,50].map((f,i)=>[i,fc(f)]),[14,'Bloqueo forzado']],0],
+[79,'Diferencial de liberación del bloqueo','La bomba de calor se reanuda al subir este diferencial sobre [2-78].',[[0,'5°F (2.8°C)'],[1,'10°F (5.6°C)'],[2,'15°F (8.3°C)']],1],
+[81,'Confort en enfriamiento','Velocidad para llegar al Te objetivo. Se usa con [2-8] y [2-47].',CONF,1],
+[82,'Confort en calefacción','Velocidad para llegar al Tc objetivo. Se usa con [2-9].',CONF,1],
+[89,'Ventilador exterior intermitente','Ayuda a sacar la nieve del ventilador exterior.',[[0,'OFF'],[1,'30 min OFF / 1 min ON velocidad media'],[2,'30 min OFF / 1 min ON velocidad alta']],0],
+[90,'Interior sin energía (multi-inquilino)','Permite operar con interiores desenergizadas por servicio. Condiciones: tubería equivalente < 394 ft, capacidad < 30% de la exterior, máx. 24 h, no usar modos de servicio.',[[0,'Inactivo'],[1,'Sin error U4'],[2,'Con aviso U4']],0],
+[92,'Límite superior del Te objetivo','Con Te en Auto: más alto si casi siempre trabaja a baja carga. En zonas muy húmedas use 0 o 1.',[[0,'L'],[1,'M'],[2,'H']],1],
+[97,'Temp. máx. para calentador auxiliar','El calentador auxiliar puede energizarse debajo de esta temperatura exterior.',[...[0,5,10,15,20,25,30,35,40,45,50,55,60,65].map((f,i)=>[i,fc(f)]),[14,'Calentador aux. nunca permitido'],[15,'Calentador aux. siempre permitido']],7],
+[98,'Diferencial del calentador auxiliar','Se deja de permitir el calentador al subir este diferencial sobre [2-97].',[[0,'5°F (2.8°C)'],[1,'10°F (5.6°C)'],[2,'15°F (8.3°C)']],1]];
+
+const $=s=>document.querySelector(s);
+const ERR={"mains":[["A0","Dispositivo de protección externo","I","parpadea","251",false],["A1","Falla de placa de control interior","I","parpadea","253",false],["A3","Falla del control de nivel de drenaje","I","parpadea","254",false],["A6","Motor del ventilador interior bloqueado / sobrecarga","I","parpadea","256, 258, 262, 263, 264, 265",false],["A7","Falla del motor de la aleta oscilante","I","encendida","266",true],["A8","Voltaje de alimentación anormal","I","parpadea","268, 269",false],["A9","Falla de bobina de válvula de expansión / obstrucción","I","parpadea","270",false],["AA","Falla del horno de gas","I","parpadea","271",false],["AF","Nivel de drenaje sobre el límite","I","encendida","272",true],["AJ","Falla del dispositivo de capacidad","I","parpadea","273",false],["C1","Transmisión anormal placa interior–placa ventilador","I","parpadea","274, 276, 277",false],["C4","Termistor de líquido del intercambiador interior","I","parpadea","278",false],["C5","Termistor de gas del intercambiador interior","I","parpadea","278",false],["C6","Combinación incorrecta placa interior–placa ventilador","I","parpadea","279, 280, 281",false],["C9","Termistor de aire de retorno / sensor remoto","I","parpadea","278, 282",true],["CA","Termistor de aire de descarga","I","parpadea","278",false],["CC","Falla del sensor de humedad","I","encendida","283",false],["CE","Error del sensor de presencia/piso","I","encendida","284",true],["CJ","Termistor del control remoto","I","encendida","289",true],["E1","Falla de la placa principal exterior","E","parpadea","290",false],["E2","Fuga a tierra / falta núcleo de detección","E","parpadea","291, 292",false],["E3","Activación del presostato de alta","E","parpadea","293",false],["E4","Activación del sensor de baja presión","E","parpadea","295",false],["E5","Bloqueo del motor del compresor","E","parpadea","296",false],["E6","Alarma de daño del compresor","E","parpadea","298",false],["E7","Falla del motor del ventilador exterior","E","parpadea","300",false],["E9","Falla de bobina de válvula de expansión","E","parpadea","304",false],["F3","Temperatura de descarga anormal","E","parpadea","305",false],["F4","Alarma de retorno húmedo","E","parpadea","307",false],["F6","Exceso de refrigerante","E","parpadea","309",false],["F9","Falla de válvula de expansión de la caja BS","BS","parpadea","310",false],["H3","Arnés anormal placa principal–inverter","E","parpadea","311",false],["H7","Señal / placa del ventilador exterior anormal","E","parpadea","312, 313",false],["H9","Termistor de aire exterior (R1T)","E","parpadea","314",false],["J3","Termistor de descarga (R21T) / cuerpo compresor (R14T)","E","parpadea","314",false],["J5","Termistor de succión (R12T / R10T)","E","parpadea","314",false],["J6","Termistor de deshielo (R11T) / gas intercambiador (R8T, R9T)","E","parpadea","314",false],["J7","Termistor de recibidor (R3T) / subenfriamiento (R7T, R16T)","E","parpadea","314",false],["J8","Termistor de líquido del intercambiador (R4T, R5T)","E","parpadea","314",false],["J9","Termistor de gas de subenfriamiento (R6T) / purga (R13T)","E","parpadea","314",false],["JA","Falla del sensor de alta presión","E","parpadea","316",false],["JC","Falla del sensor de baja presión","E","parpadea","317",false],["L1","Falla de la placa inverter","E","parpadea","318",false],["L2","Corte momentáneo de energía en la prueba","E","parpadea","320",false],["L3","Temperatura alta del reactor","E","parpadea","321",false],["L4","Temperatura alta en aletas del inverter","E","parpadea","322",false],["L5","Sobrecorriente instantánea del compresor","E","parpadea","325",false],["L8","Sobrecorriente del compresor","E","parpadea","327",false],["L9","Falla de arranque del compresor","E","parpadea","329",false],["LC","Error de transmisión inverter–placa principal","E","parpadea","331",false],["P1","Desbalance de voltaje de alimentación","E","parpadea","333",false],["P3","Termistor de superficie del reactor","E","parpadea","335",false],["P4","Sensor de temperatura de aletas del inverter","E","parpadea","336",true],["PJ","Ajuste tras cambio de placa / combinación de placas","E","parpadea","338",false],["U0","Falta de refrigerante","SIS","encendida","339",true],["U1","Fase invertida / fase abierta","SIS","parpadea","340",false],["U2","Alimentación insuficiente o anormal","SIS","parpadea","342",false],["U3","Prueba de operación no realizada","SIS","parpadea","344",false],["U4","Error de transmisión interior–exterior","SIS","parpadea","345",false],["U5","Error de transmisión control remoto–interior","SIS","parpadea","348",false],["U7","Error de transmisión entre exteriores","SIS","parpadea","349",false],["U8","Error de transmisión entre control principal y secundario","SIS","parpadea","355",false],["U9","Error de transmisión en el mismo sistema","SIS","parpadea","356",false],["UA","Combinación incorrecta interior / BS / exterior","SIS","parpadea","357, 364, 365",false],["UC","Dirección duplicada en control centralizado","SIS","encendida","366",true],["UE","Error de transmisión control centralizado–interior","SIS","parpadea","367",false],["UF","Sistema no configurado (cableado/tubería)","SIS","parpadea","369",false],["UH","Dirección del sistema de refrigerante indefinida","SIS","parpadea","370, 372, 373",false]],"subs":[["A0","01","Dispositivo de protección externo activado","I"],["A6","01","Motor del ventilador bloqueado","I"],["A6","10","Sobrecorriente del ventilador","I"],["A6","11","Error de detección de posición del ventilador","I"],["A6","20","Estado anormal del motor del ventilador interior","I"],["A6","21","Flujo de aire interior bajo","I"],["A8","01","Error de voltaje de alimentación","I"],["A9","01","Error de la válvula de expansión electrónica","I"],["A9","02","Fuga de refrigerante detectada","I"],["AA","03","Falla del horno de gas","I"],["AH","03","Error de transmisión entre panel autolimpiante e interior","I"],["AH","04","Error del sensor de polvo (con panel autolimpiante)","I"],["AH","05","Error de señal de recolección de polvo (con panel autolimpiante)","I"],["AH","06","Error de giro del filtro de aire (con panel autolimpiante)","I"],["AH","07","Error de giro de la compuerta (con panel autolimpiante)","I"],["AH","08","Error de autolimpieza del filtro (con panel autolimpiante)","I"],["AH","09","Autolimpieza del filtro no puede iniciar (con panel autolimpiante)","I"],["AJ","01","Error de ajuste de capacidad","I"],["AJ","02","Error de ajuste de la válvula de expansión","I"],["C1","01","Transmisión anormal entre placa interior y placa del ventilador","I"],["C1","07","Error de comunicación del motor del soplador","I"],["C1","08","Error de comunicación Climate Talk","I"],["C6","01","Combinación incorrecta de placa interior y placa del ventilador","I"],["C6","02","HP del motor del soplador no coincide / soplador interior sin los parámetros necesarios","I"],["U4","01","Error de transmisión interior–exterior","I"],["UA","13","Tipo de refrigerante incorrecto","I"],["UA","15","Exterior no compatible con panel autolimpiante","I"],["UA","17","Ajuste incorrecto de capacidad del calentador eléctrico","I"],["UH","05","Error de combinación Climate Talk (antes del ajuste inicial de comunicación)","I"],["UH","06","Error de combinación Climate Talk (después del ajuste inicial de comunicación)","I"],["E1","01","Error de la placa de la unidad exterior","SIS"],["E1","02","Placa de la unidad exterior defectuosa","SIS"],["E2","01","Fuga a tierra detectada","M"],["E2","02","Fuga a tierra detectada","S1"],["E2","03","Fuga a tierra detectada","S2"],["E2","06","Falta el núcleo de detección de fuga a tierra","M"],["E2","07","Falta el núcleo de detección de fuga a tierra","S1"],["E2","08","Falta el núcleo de detección de fuga a tierra","S2"],["E3","01","Activación del presostato de alta S1PH","M"],["E3","02","Activación del presostato de alta S1PH","M"],["E3","03","Activación del presostato de alta S1PH","S1"],["E3","04","Activación del presostato de alta S1PH","S1"],["E3","05","Activación del presostato de alta S1PH","S2"],["E3","06","Activación del presostato de alta S1PH","S2"],["E3","07","Bloqueo E3 por alta presión (todo el sistema)","SIS"],["E3","13","Válvula de servicio de líquido cerrada","M"],["E3","14","Válvula de servicio de líquido cerrada","S1"],["E3","15","Válvula de servicio de líquido cerrada","S2"],["E3","18","Reintentos repetidos del presostato de alta","SIS"],["E4","01","Baja presión anormal (sensor de baja)","M"],["E4","02","Baja presión anormal (sensor de baja)","S1"],["E4","03","Baja presión anormal (sensor de baja)","S2"],["E5","01","Bloqueo del compresor M1C","M"],["E5","02","Bloqueo del compresor M1C","S1"],["E5","03","Bloqueo del compresor M1C","S2"],["E6","11","Error de daño del compresor M1C","M"],["E6","13","Error de daño del compresor M1C","S1"],["E6","15","Error de daño del compresor M1C","S2"],["E6","17","Aviso de daño del compresor M1C","M"],["E6","19","Aviso de daño del compresor M1C","S1"],["E6","21","Aviso de daño del compresor M1C","S2"],["E7","01","Bloqueo del motor de ventilador M1F","M"],["E7","02","Bloqueo del motor de ventilador M2F","M"],["E7","05","Sobrecorriente momentánea del motor de ventilador M1F","M"],["E7","06","Sobrecorriente momentánea del motor de ventilador M2F","M"],["E7","09","Error IPM del motor de ventilador M1F","M"],["E7","10","Error IPM del motor de ventilador M2F","M"],["E7","13","Bloqueo del motor de ventilador M1F","S1"],["E7","14","Bloqueo del motor de ventilador M2F","S1"],["E7","17","Sobrecorriente momentánea del motor de ventilador M1F","S1"],["E7","18","Sobrecorriente momentánea del motor de ventilador M2F","S1"],["E7","21","Error IPM del motor de ventilador M1F","S1"],["E7","22","Error IPM del motor de ventilador M2F","S1"],["E7","25","Bloqueo del motor de ventilador M1F","S2"],["E7","26","Bloqueo del motor de ventilador M2F","S2"],["E7","29","Sobrecorriente momentánea del motor de ventilador M1F","S2"],["E7","30","Sobrecorriente momentánea del motor de ventilador M2F","S2"],["E7","33","Error IPM del motor de ventilador M1F","S2"],["E7","34","Error IPM del motor de ventilador M2F","S2"],["E9","01","Error de bobina de válvula de expansión (Y1E)","M"],["E9","03","Error de bobina de válvula de expansión (Y2E)","M"],["E9","04","Error de bobina de válvula de expansión (Y3E)","M"],["E9","05","Error de bobina de válvula de expansión (Y1E)","S1"],["E9","06","Error de bobina de válvula de expansión (Y2E)","S1"],["E9","07","Error de bobina de válvula de expansión (Y3E)","S1"],["E9","08","Error de bobina de válvula de expansión (Y1E)","S2"],["E9","09","Error de bobina de válvula de expansión (Y2E)","S2"],["E9","10","Error de bobina de válvula de expansión (Y3E)","S2"],["E9","20","Bobina de la válvula de expansión (Y1E) defectuosa","M"],["E9","21","Bobina de la válvula de expansión (Y1E) defectuosa","S1"],["E9","22","Bobina de la válvula de expansión (Y1E) defectuosa","S2"],["E9","23","Bobina de la válvula de expansión (Y2E) defectuosa","M"],["E9","24","Bobina de la válvula de expansión (Y2E) defectuosa","S1"],["E9","25","Bobina de la válvula de expansión (Y2E) defectuosa","S2"],["E9","26","Error de bobina de válvula de expansión (Y4E)","M"],["E9","27","Error de bobina de válvula de expansión (Y4E)","S1"],["E9","28","Error de bobina de válvula de expansión (Y4E)","S2"],["E9","29","Error de bobina de válvula de expansión (Y5E)","M"],["E9","32","Error de bobina de válvula de expansión (Y7E)","M"],["E9","34","Error de bobina de válvula de expansión (Y5E)","S1"],["E9","37","Error de bobina de válvula de expansión (Y7E)","S1"],["E9","39","Error de bobina de válvula de expansión (Y5E)","S2"],["E9","42","Error de bobina de válvula de expansión (Y7E)","S2"],["E9","44","Bobina de la válvula de expansión (Y3E) defectuosa","M"],["E9","45","Bobina de la válvula de expansión (Y3E) defectuosa","S1"],["E9","46","Bobina de la válvula de expansión (Y3E) defectuosa","S2"],["F3","01","Temperatura de descarga demasiado alta","M"],["F3","03","Temperatura de descarga demasiado alta","S1"],["F3","05","Temperatura de descarga demasiado alta","S2"],["F3","20","Sobrecalentamiento del compresor (temp. del cuerpo)","M"],["F3","21","Sobrecalentamiento del compresor (temp. del cuerpo)","S1"],["F3","22","Sobrecalentamiento del compresor (temp. del cuerpo)","S2"],["F4","01","Alarma de retorno húmedo","SIS"],["F4","02","Alarma de retorno húmedo: compresor M1C","M"],["F4","04","Alarma de retorno húmedo: compresor M1C","S1"],["F4","06","Alarma de retorno húmedo: compresor M1C","S2"],["F4","08","Error de retorno húmedo: compresor M1C","M"],["F4","10","Error de retorno húmedo: compresor M1C","S1"],["F4","12","Error de retorno húmedo: compresor M1C","S2"],["F4","14","Alarma por falla de una unidad interior","SIS"],["F6","02","Exceso de refrigerante (detectado en la prueba)","SIS"],["F9","01","Error de válvula de expansión de la caja BS (tubo de gas alta/baja)","BS"],["F9","02","Error de válvula de expansión de la caja BS (tubo de succión)","BS"],["F9","05","Error de válvula de expansión de la caja BS (subenfriamiento)","BS"],["H3","02","Arnés anormal entre placa principal e inverter","M"],["H3","04","Arnés anormal entre placa principal e inverter","S1"],["H3","06","Arnés anormal entre placa principal e inverter","S2"],["H7","01","Señal de posición del motor anormal (ventilador M1F)","M"],["H7","02","Señal de posición del motor anormal (ventilador M2F)","M"],["H7","05","Señal de posición del motor anormal (ventilador M1F)","S1"],["H7","06","Señal de posición del motor anormal (ventilador M2F)","S1"],["H7","21","Placa del ventilador defectuosa (ventilador M1F)","M"],["H7","22","Placa del ventilador defectuosa (ventilador M2F)","M"],["H7","23","Placa del ventilador defectuosa (ventilador M1F)","S1"],["H7","24","Placa del ventilador defectuosa (ventilador M2F)","S1"],["H7","25","Placa del ventilador defectuosa (ventilador M1F)","S2"],["H7","26","Placa del ventilador defectuosa (ventilador M2F)","S2"],["H9","01","Termistor de aire exterior (R1T) defectuoso","M"],["H9","02","Termistor de aire exterior (R1T) defectuoso","S1"],["H9","03","Termistor de aire exterior (R1T) defectuoso","S2"],["J3","16","Termistor de descarga (R21T) abierto","M"],["J3","17","Termistor de descarga (R21T) en corto","M"],["J3","22","Termistor de descarga (R21T) abierto","S1"],["J3","23","Termistor de descarga (R21T) en corto","S1"],["J3","28","Termistor de descarga (R21T) abierto","S2"],["J3","29","Termistor de descarga (R21T) en corto","S2"],["J3","47","Termistor del cuerpo del compresor (R14T) abierto","M"],["J3","48","Termistor del cuerpo del compresor (R14T) en corto","M"],["J3","49","Termistor del cuerpo del compresor (R14T) abierto","S1"],["J3","50","Termistor del cuerpo del compresor (R14T) en corto","S1"],["J3","51","Termistor del cuerpo del compresor (R14T) abierto","S2"],["J3","52","Termistor del cuerpo del compresor (R14T) en corto","S2"],["J3","56","Aviso de línea de descarga","M"],["J3","57","Aviso de línea de descarga","S1"],["J3","58","Aviso de línea de descarga","S2"],["J5","01","Termistor de succión del compresor (R12T) defectuoso","M"],["J5","03","Termistor de succión del compresor (R12T) defectuoso","S1"],["J5","05","Termistor de succión del compresor (R12T) defectuoso","S2"],["J5","18","Lectura anormal del termistor del tubo de succión (R10T)","M"],["J5","19","Lectura anormal del termistor del tubo de succión (R10T)","S1"],["J5","20","Lectura anormal del termistor del tubo de succión (R10T)","S2"],["J6","01","Termistor de deshielo del intercambiador (R11T) defectuoso","M"],["J6","02","Termistor de deshielo del intercambiador (R11T) defectuoso","S1"],["J6","03","Termistor de deshielo del intercambiador (R11T) defectuoso","S2"],["J6","08","Termistor de gas superior del intercambiador (R8T) defectuoso","M"],["J6","09","Termistor de gas superior del intercambiador (R8T) defectuoso","S1"],["J6","10","Termistor de gas superior del intercambiador (R8T) defectuoso","S2"],["J6","11","Termistor de gas inferior del intercambiador (R9T) defectuoso","M"],["J6","12","Termistor de gas inferior del intercambiador (R9T) defectuoso","S1"],["J6","13","Termistor de gas inferior del intercambiador (R9T) defectuoso","S2"],["J6","14","Lectura anormal del termistor de gas superior (R8T)","M"],["J6","15","Lectura anormal del termistor de gas superior (R8T)","S1"],["J6","16","Lectura anormal del termistor de gas superior (R8T)","S2"],["J6","17","Lectura anormal del termistor de gas inferior (R9T)","M"],["J6","18","Lectura anormal del termistor de gas inferior (R9T)","S1"],["J6","19","Lectura anormal del termistor de gas inferior (R9T)","S2"],["J7","01","Termistor de entrada del recibidor (R3T) defectuoso","M"],["J7","02","Termistor de entrada del recibidor (R3T) defectuoso","S1"],["J7","03","Termistor de entrada del recibidor (R3T) defectuoso","S2"],["J7","06","Termistor de líquido del intercambiador de subenfriamiento (R7T) defectuoso","M"],["J7","07","Termistor de líquido del intercambiador de subenfriamiento (R7T) defectuoso","S1"],["J7","08","Termistor de líquido del intercambiador de subenfriamiento (R7T) defectuoso","S2"],["J7","17","Espera para proteger el tapón fusible","SIS"],["J7","18","Termistor de inyección de subenfriamiento (R16T) defectuoso","M"],["J7","19","Termistor de inyección de subenfriamiento (R16T) defectuoso","S1"],["J7","20","Termistor de inyección de subenfriamiento (R16T) defectuoso","S2"],["J8","01","Termistor de líquido superior del intercambiador (R4T) defectuoso","M"],["J8","02","Termistor de líquido superior del intercambiador (R4T) defectuoso","S1"],["J8","03","Termistor de líquido superior del intercambiador (R4T) defectuoso","S2"],["J8","08","Termistor de líquido inferior del intercambiador (R5T) defectuoso","M"],["J8","09","Termistor de líquido inferior del intercambiador (R5T) defectuoso","S1"],["J8","10","Termistor de líquido inferior del intercambiador (R5T) defectuoso","S2"],["J9","01","Termistor de gas del intercambiador de subenfriamiento (R6T) defectuoso","M"],["J9","02","Termistor de gas del intercambiador de subenfriamiento (R6T) defectuoso","S1"],["J9","03","Termistor de gas del intercambiador de subenfriamiento (R6T) defectuoso","S2"],["J9","08","Lectura anormal del termistor de gas de subenfriamiento (R6T)","M"],["J9","09","Lectura anormal del termistor de gas de subenfriamiento (R6T)","S1"],["J9","10","Lectura anormal del termistor de gas de subenfriamiento (R6T)","S2"],["J9","11","Termistor de purga de gas del recibidor (R13T)","M"],["J9","12","Termistor de purga de gas del recibidor (R13T)","S1"],["J9","13","Termistor de purga de gas del recibidor (R13T)","S2"],["JA","06","Sensor de alta presión (S1NPH) abierto","M"],["JA","07","Sensor de alta presión (S1NPH) en corto","M"],["JA","08","Sensor de alta presión (S1NPH) abierto","S1"],["JA","09","Sensor de alta presión (S1NPH) en corto","S1"],["JA","10","Sensor de alta presión (S1NPH) abierto","S2"],["JA","11","Sensor de alta presión (S1NPH) en corto","S2"],["JC","06","Sensor de baja presión (S1NPL) abierto","M"],["JC","07","Sensor de baja presión (S1NPL) en corto","M"],["JC","08","Sensor de baja presión (S1NPL) abierto","S1"],["JC","09","Sensor de baja presión (S1NPL) en corto","S1"],["JC","10","Sensor de baja presión (S1NPL) abierto","S2"],["JC","11","Sensor de baja presión (S1NPL) en corto","S2"],["L1","01","Error IPM: compresor M1C","M"],["L1","02","Sensor de corriente 1 defectuoso: compresor M1C","M"],["L1","03","Sensor de corriente 2 defectuoso: compresor M1C","M"],["L1","04","Error IGBT: compresor M1C","M"],["L1","05","Error de ajuste de puentes (jumpers)","M"],["L1","07","Error IPM: compresor M1C","S1"],["L1","08","Sensor de corriente 1 defectuoso: compresor M1C","S1"],["L1","09","Sensor de corriente 2 defectuoso: compresor M1C","S1"],["L1","10","Error IGBT: compresor M1C","S1"],["L1","11","Error IPM: compresor M1C","S2"],["L1","12","Sensor de corriente 1 defectuoso: compresor M1C","S2"],["L1","13","Sensor de corriente 2 defectuoso: compresor M1C","S2"],["L1","14","Error IGBT: compresor M1C","S2"],["L1","15","Error de ajuste de puentes (jumpers)","S1"],["L1","16","Error de ajuste de puentes (jumpers)","S2"],["L1","21","Error de ajuste de interruptores DIP","M"],["L1","26","Error de ajuste de interruptores DIP","S1"],["L1","28","EEPROM de placa del ventilador defectuosa: ventilador M1F","M"],["L1","29","EEPROM de placa del ventilador defectuosa: ventilador M2F","M"],["L1","32","EEPROM de placa del ventilador defectuosa: ventilador M1F","S1"],["L1","33","EEPROM de placa del ventilador defectuosa: ventilador M2F","S1"],["L1","34","EEPROM de placa del ventilador defectuosa: ventilador M1F","S2"],["L1","35","EEPROM de placa del ventilador defectuosa: ventilador M2F","S2"],["L1","36","EEPROM de placa inverter defectuosa: compresor M1C","M"],["L1","38","EEPROM de placa inverter defectuosa: compresor M1C","S1"],["L1","40","EEPROM de placa inverter defectuosa: compresor M1C","S2"],["L1","46","Error de ajuste de interruptores DIP","S2"],["L1","47","Error de fuente de 15 V: compresor M1C","M"],["L1","49","Error de fuente de 15 V: compresor M1C","S1"],["L1","51","Error de fuente de 15 V: compresor M1C","S2"],["L2","01","Corte momentáneo de energía durante la prueba","M"],["L2","02","Corte momentáneo de energía durante la prueba","S1"],["L2","03","Corte momentáneo de energía durante la prueba","S2"],["L2","04","Encender la alimentación","M"],["L2","05","Encender la alimentación","S1"],["L2","06","Encender la alimentación","S2"],["L3","01","Temperatura alta del reactor: placa inverter","M"],["L3","03","Temperatura alta del reactor: placa inverter","S1"],["L3","05","Temperatura alta del reactor: placa inverter","S2"],["L4","01","Temperatura alta de aletas: placa inverter","M"],["L4","02","Temperatura alta de aletas: placa inverter","S1"],["L4","03","Temperatura alta de aletas: placa inverter","S2"],["L4","06","Temperatura alta de aletas: ventilador M1F","M"],["L4","07","Temperatura alta de aletas: ventilador M2F","M"],["L4","12","Temperatura alta en aletas del inverter (anormal)","M"],["L4","13","Temperatura alta en aletas del inverter (anormal)","S1"],["L4","14","Temperatura alta en aletas del inverter (anormal)","S2"],["L4","18","Temperatura alta de aletas: ventilador M1F","S1"],["L4","19","Temperatura alta de aletas: ventilador M2F","S1"],["L4","20","Temperatura alta de aletas: ventilador M1F","S2"],["L4","21","Temperatura alta de aletas: ventilador M2F","S2"],["L5","03","Sobrecorriente momentánea del compresor M1C","M"],["L5","05","Sobrecorriente momentánea del compresor M1C","S1"],["L5","07","Sobrecorriente momentánea del compresor M1C","S2"],["L8","03","Sobrecorriente del compresor M1C","M"],["L8","06","Sobrecorriente del compresor M1C","S1"],["L8","07","Sobrecorriente del compresor M1C","S2"],["L9","01","Error de arranque del compresor M1C","M"],["L9","05","Error de arranque del compresor M1C","S1"],["L9","06","Error de arranque del compresor M1C","S2"],["L9","13","Fase abierta en la salida del inverter","M"],["L9","14","Fase abierta en la salida del inverter","S1"],["L9","15","Fase abierta en la salida del inverter","S2"],["LC","14","Error de transmisión con placa inverter","M"],["LC","15","Error de transmisión con placa inverter","S1"],["LC","16","Error de transmisión con placa inverter","S2"],["LC","19","Error de transmisión con placa del ventilador (ventilador M1F)","M"],["LC","20","Error de transmisión con placa del ventilador (ventilador M1F)","S1"],["LC","21","Error de transmisión con placa del ventilador (ventilador M1F)","S2"],["LC","24","Error de transmisión con placa del ventilador (ventilador M2F)","M"],["LC","25","Error de transmisión con placa del ventilador (ventilador M2F)","S1"],["LC","26","Error de transmisión con placa del ventilador (ventilador M2F)","S2"],["LC","33","Error de transmisión con placa secundaria","M"],["LC","34","Error de transmisión con placa secundaria","S1"],["LC","35","Error de transmisión con placa secundaria","S2"],["P1","01","Desbalance de voltaje en alimentación del inverter 1","M"],["P1","02","Desbalance de voltaje en alimentación del inverter 1","S1"],["P1","03","Desbalance de voltaje en alimentación del inverter 1","S2"],["P3","01","Termistor de superficie del reactor 1 defectuoso","M"],["P3","02","Termistor de superficie del reactor 1 defectuoso","S1"],["P3","03","Termistor de superficie del reactor 1 defectuoso","S2"],["P3","04","Termistor de superficie del reactor 2 defectuoso","M"],["P3","05","Termistor de superficie del reactor 2 defectuoso","S1"],["P3","06","Termistor de superficie del reactor 2 defectuoso","S2"],["P4","02","Sensor de aleta del ventilador M1F defectuoso","M"],["P4","03","Sensor de aleta del ventilador M2F defectuoso","M"],["P4","09","Sensor de aleta del puente de diodos del inverter defectuoso","M"],["P4","10","Sensor de aleta del puente de diodos del inverter defectuoso","S1"],["P4","11","Sensor de aleta del puente de diodos del inverter defectuoso","S2"],["P4","15","Sensor de aleta del ventilador M1F defectuoso","S1"],["P4","16","Sensor de aleta del ventilador M2F defectuoso","S1"],["P4","17","Sensor de aleta del ventilador M1F defectuoso","S2"],["P4","18","Sensor de aleta del ventilador M2F defectuoso","S2"],["PJ","04","Tipo incorrecto de placa inverter","M"],["PJ","05","Tipo incorrecto de placa inverter","S1"],["PJ","06","Tipo incorrecto de placa inverter","S2"],["PJ","09","Tipo incorrecto de placa del ventilador (ventilador M1F)","M"],["PJ","10","Tipo incorrecto de placa del ventilador (ventilador M2F)","M"],["PJ","15","Tipo incorrecto de placa del ventilador (ventilador M1F)","S1"],["PJ","16","Tipo incorrecto de placa del ventilador (ventilador M1F)","S2"],["PJ","17","Tipo incorrecto de placa del ventilador (ventilador M2F)","S1"],["PJ","18","Tipo incorrecto de placa del ventilador (ventilador M2F)","S2"],["U0","05","Aviso de falta de refrigerante (enfriamiento)","SIS"],["U0","06","Aviso de falta de refrigerante (calefacción)","SIS"],["U1","01","Fase invertida / fase abierta en la alimentación","M"],["U1","04","Fase invertida / fase abierta al energizar","M"],["U1","05","Fase invertida / fase abierta en la alimentación","S1"],["U1","06","Fase invertida / fase abierta al energizar","S1"],["U1","07","Fase invertida / fase abierta en la alimentación","S2"],["U1","08","Fase invertida / fase abierta al energizar","S2"],["U2","01","Voltaje insuficiente en alimentación del inverter 1","M"],["U2","02","Fase abierta en alimentación del inverter 1","M"],["U2","03","Capacitor defectuoso en circuito principal del inverter 1","M"],["U2","08","Voltaje insuficiente en alimentación del inverter 1","S1"],["U2","09","Fase abierta en alimentación del inverter 1","S1"],["U2","10","Capacitor defectuoso en circuito principal del inverter 1","S1"],["U2","11","Voltaje insuficiente en alimentación del inverter 1","S2"],["U2","12","Fase abierta en alimentación del inverter 1","S2"],["U2","13","Capacitor defectuoso en circuito principal del inverter 1","S2"],["U2","36","Bajo voltaje del motor de ventilador 1","M"],["U2","37","Bajo voltaje del motor de ventilador 1","S1"],["U2","38","Bajo voltaje del motor de ventilador 1","S2"],["U3","02","Aviso de instalación inicial","SIS"],["U3","03","Prueba de operación no realizada","SIS"],["U3","04","Fin anormal de la prueba de operación","SIS"],["U3","05","Prueba terminada antes por error de transmisión inicial","SIS"],["U3","06","Prueba terminada antes por error de transmisión normal","SIS"],["U3","07","Prueba terminada antes por error de transmisión de alguna unidad","SIS"],["U3","08","Prueba terminada antes por error de transmisión de todas las unidades","SIS"],["U4","01","Error de transmisión entre interiores y exterior","SIS"],["U4","03","Error de transmisión entre interior y sistema","SIS"],["U7","01","Error con adaptador de control externo instalado","SIS"],["U7","02","Aviso con adaptador de control externo instalado","SIS"],["U7","03","Error de transmisión entre maestra y esclava 1","SIS"],["U7","04","Error de transmisión entre maestra y esclava 2","SIS"],["U7","05","Error del sistema multi","SIS"],["U7","06","Error en la dirección de esclava 1 y 2","SIS"],["U7","07","Cuatro o más exteriores en el mismo sistema","SIS"],["U7","11","Capacidad de interiores conectadas incorrecta para la prueba","SIS"],["U7","24","Caja selectora de ramal (BS)","SIS"],["U9","01","Falla en otra unidad interior","SIS"],["UA","17","Demasiadas unidades interiores conectadas","SIS"],["UA","18","Modelos de interiores incorrectos conectados","SIS"],["UA","20","Combinación incorrecta de unidades exteriores","SIS"],["UA","21","Error de conexión","SIS"],["UA","23","Demasiadas cajas BS conectadas","SIS"],["UA","25","Conexión defectuosa entre exterior y caja BS","SIS"],["UA","26","Conexión defectuosa entre cajas BS","SIS"],["UA","27","Número incorrecto de cajas BS y exteriores conectadas","SIS"],["UA","28","Modelo de caja BS incorrecto conectado","SIS"],["UA","31","Error de combinación multi-unidad","SIS"],["UA","53","Error de ajuste de DIP en caja BS (tipo centralizado)","SIS"],["UF","01","Error en la revisión de cableado","SIS"],["UF","05","Válvula de servicio cerrada/defectuosa en la prueba","SIS"],["UH","01","Error de cableado","SIS"]],"sol":{"E3":{"01,03,05":"Presostato de alta activado o conectores sueltos (A1P X2A/X3A/X4A). Revisar válvulas de servicio, tubería y flujo de aire del serpentín; asegurar conectores.","02,04,06":"Válvulas de servicio cerradas o exceso de refrigerante. Abrir válvulas; revisar y corregir la carga.","13,14,15":"Válvula de servicio de líquido cerrada: abrirla.","18":"Válvulas cerradas o exceso de refrigerante. Abrir válvulas; revisar la carga."},"E4":"Válvulas cerradas, falta de refrigerante o tubos de gas alta/baja y succión invertidos en la caja BS. Abrir válvulas, revisar carga y conexión de tubos.","E9":"Revisar conector y bobina: Y1E X21A, Y2E X22A, Y3E X23A, Y4E X25A (A1P); Y5E X8A, Y6E X10A, Y7E X11A (A7P).","F3":{"01,03,05":"Descarga alta (R2T/R21T/R22T): válvulas cerradas, falta de refrigerante o tubos de la BS invertidos.","20,21,22":"Cuerpo del compresor caliente (R14T): válvulas cerradas o falta de refrigerante."},"F6":"Válvulas cerradas o exceso de refrigerante: revisar y corregir la carga.","F9":"Revisar conexión en la placa o el actuador de la válvula de la caja BS.","H9":"Revisar termistor R1T y conector X18A (A1P).","J3":"Revisar termistor y conector X19A (A1P).","J5":"R12T: conector X15A (A7P). R10T: conector X29A (A1P).","J6":"R11T: X15A (A7P). R8T/R9T: X29A (A1P).","J7":"R3T/R7T: conector X30A (A1P).","J8":"R4T/R5T: X30A (A1P). R15T: X15A (A7P).","J9":"R6T: X30A (A1P). R13T: X17A (A7P).","JA":"Sensor S1NPH, conector X32A (A1P).","JC":"Sensor S1NPL, conector X31A (A1P).","LC":"Revisar conexiones entre placas: A4P X6A–A1P X25A; A5P X3A–A4P X41A; A5P X4A–A6P X3A; A7P X2A–A1P X20A.","P1":"Verificar que el voltaje de alimentación esté dentro de rango (desbalance máx. 2%).","U2":"Verificar voltaje de alimentación y orden de fases.","U3":{"03":"Ejecutar la prueba de operación del sistema.","04":"Revisar la tubería y repetir la prueba.","05,06,07,08":"Revisar los cables de comunicación y repetir la prueba."},"U4":{"01":"Cablear BS e interiores a F1/F2 \"TO IN/D UNIT\" y otras exteriores a \"TO OUT/D UNIT\".","03":"Revisar el código de error en la unidad interior y resolverlo."},"U7":{"01,02":"Cablear BS e interiores a \"TO IN/D UNIT\" y otras exteriores a \"TO OUT/D UNIT\".","11":"Revisar cantidad y capacidad total de interiores y el cableado."},"U9":"Revisar si otras interiores tienen falla y que la mezcla de interiores esté permitida.","UA":{"18":"Revisar que la mezcla de interiores esté permitida.","20":"Corregir la combinación (series o tipos distintos, p. ej. tipo P y tipo T).","27":"Revisar número de interiores y que todas sean compatibles.","28":"Usar solo cajas BS tipo T; no mezclar con tipo P.","31":"Corregir la combinación de exteriores.","53":"Revisar el cableado y los DIP de las cajas BS."},"UH":"Comparar unidades cableadas con las energizadas ([1-10]) o esperar a que termine la inicialización.","UF":{"01":"Comparar unidades cableadas con las energizadas ([1-10]) o esperar a que termine la inicialización.","05":"Abrir las válvulas de servicio."}}};
+const LOCN={M:'Unidad maestra (o módulo único)',S1:'Esclava 1',S2:'Esclava 2',SIS:'Todo el sistema / comunicación',I:'Unidad interior',BS:'Caja selectora BS'};
+const LOCS={M:'Maestra',S1:'Esclava 1',S2:'Esclava 2',SIS:'Sistema',I:'Interior',BS:'Caja BS'};
+const GRPN={I:'Unidad interior',E:'Unidad exterior',SIS:'Sistema',BS:'Caja BS'};
+function solFor(m,sub){const x=ERR.sol[m];if(!x)return'';if(typeof x==='string')return x;for(const k in x)if(k.split(',').includes(sub))return x[k];return''}
+// ===== Piezas de la REYQ144/168XAYDU (manual de servicio SiUS371901E págs. 61-62, 76-77, 290-370) =====
+// v: vista ('F' frontal, 'S' superior, 'A'/'B' detalle de zona), x,y: posición en el dibujo
+const PARTS={
+M1C:{n:'Compresor inverter',t:'Compresor',v:'F',x:210,y:405,loc:'Vista frontal (sin panel): abajo, al centro de la unidad.',fn:'Comprime el refrigerante. Trabaja de 15 a 140 rps controlado por la placa inverter; la velocidad se ajusta para mantener los objetivos Te/Tc.',con:'Bornes U/V/W desde la placa inverter A3P',m1:[44,56],err:['E5','E6','F3','L5','L8','L9','U2']},
+E1HC:{n:'Calentador de cárter (E1HC, E2HC)',t:'Calentador',v:'F',x:250,y:462,loc:'Vista frontal: abrazando la parte baja del compresor.',fn:'Calienta el aceite del compresor cuando está parado para que el refrigerante no se mezcle con el aceite. Por eso la unidad debe estar energizada 6 h antes de arrancar.',con:'Placa principal A1P',m1:[],err:[]},
+M1F:{n:'Ventilador inverter derecho (M1F)',t:'Motor de ventilador',v:'F',x:285,y:70,loc:'Vista frontal: arriba a la derecha (descarga superior).',fn:'Mueve el aire por el serpentín. Velocidad variable en 53 pasos por inverter.',con:'Placa del ventilador A4P (conector X1A)',m1:[],err:['E7','H7','L4','P4']},
+M2F:{n:'Ventilador inverter izquierdo (M2F)',t:'Motor de ventilador',v:'F',x:125,y:70,loc:'Vista frontal: arriba a la izquierda.',fn:'Igual que M1F: mueve el aire por el serpentín, 53 pasos de velocidad.',con:'Placa del ventilador A5P (conector X1A)',m1:[],err:['E7','H7','L4','P4']},
+Y1E:{n:'Válvula de expansión del intercambiador superior (Y1E)',t:'Válvula de expansión electrónica',v:'F',x:92,y:250,loc:'Vista frontal: columna de válvulas del lado izquierdo, a media altura.',fn:'En calefacción regula el flujo para mantener constante el sobrecalentamiento a la salida del serpentín superior.',con:'Conector X21A en A1P',m1:[45],err:['E9']},
+Y3E:{n:'Válvula de expansión del intercambiador inferior (Y3E)',t:'Válvula de expansión electrónica',v:'F',x:92,y:345,loc:'Vista frontal: columna izquierda, parte baja (debajo de S1NPL).',fn:'Igual que Y1E pero para el serpentín inferior.',con:'Conector X23A en A1P',m1:[46],err:['E9']},
+Y2E:{n:'Válvula de expansión del intercambiador de subenfriamiento (Y2E)',t:'Válvula de expansión electrónica',v:'S',x:90,y:100,loc:'Vista superior (sin tapa): esquina de atrás a la izquierda.',fn:'Mantiene constante el sobrecalentamiento a la salida del intercambiador de subenfriamiento; así sube el subenfriamiento del líquido que va a las interiores.',con:'Conector X22A en A1P',m1:[],err:['E9']},
+Y4E:{n:'Válvula de expansión de inyección de subenfriamiento (Y4E)',t:'Válvula de expansión electrónica',v:'B',loc:'Zona B (vista frontal, parte baja izquierda, junto a los termistores de líquido).',fn:'Controla la inyección de refrigerante al compresor para bajar la temperatura de descarga.',con:'Conector X25A en A1P',m1:[],err:['E9']},
+Y5E:{n:'Válvula de expansión de enfriamiento de la placa (Y5E)',t:'Válvula de expansión electrónica',v:'S',x:80,y:60,loc:'Vista superior: esquina de atrás a la izquierda (la primera de ese grupo).',fn:'Manda refrigerante a la placa de enfriamiento del puente de diodos y del módulo de potencia de la placa inverter.',con:'Conector X8A en A7P',m1:[],err:['E9','L4']},
+Y7E:{n:'Válvula de expansión de purga de gas del recibidor (Y7E)',t:'Válvula de expansión electrónica',v:'A',loc:'Zona A (vista frontal, lado izquierdo, parte de arriba del grupo del recibidor).',fn:'Recoge refrigerante hacia el recibidor (purga del gas del recibidor).',con:'Conector X11A en A7P',m1:[],err:['E9']},
+Y1S:{n:'Solenoide de retorno de aceite del separador (Y1S)',t:'Válvula solenoide',v:'S',x:262,y:150,loc:'Vista superior: lado derecho, cerca del separador de aceite.',fn:'Regresa al compresor el aceite que junta el separador de aceite.',con:'Placa principal',m1:[],err:[]},
+Y2S:{n:'Solenoide de bypass de gas caliente (Y2S)',t:'Válvula solenoide',v:'S',x:272,y:118,loc:'Vista superior: lado derecho.',fn:'Manda gas de descarga a la entrada del compresor (bypass de gas caliente).',con:'Placa principal',m1:[],err:[]},
+Y3S:{n:'Solenoide de corte de líquido (Y3S)',t:'Válvula solenoide',v:'S',x:282,y:85,loc:'Vista superior: lado derecho, adelante de S1NPH.',fn:'Corta el paso de líquido hacia el recibidor.',con:'Placa principal',m1:[],err:[]},
+Y4S:{n:'Válvula de 4 vías del tubo de gas alta/baja (Y4S)',t:'Válvula de 4 vías',v:'F',x:100,y:170,loc:'Vista frontal: lado izquierdo, arriba de la columna de válvulas.',fn:'Cambia el tubo de gas doble (HP/LP) a alta o baja presión. Es clave en recuperación de calor.',con:'Placa principal',m1:[],err:[]},
+Y5S:{n:'Válvula de 4 vías del intercambiador inferior (Y5S)',t:'Válvula de 4 vías',v:'S',x:100,y:175,loc:'Vista superior: lado izquierdo, debajo de Y6S.',fn:'Hace que el serpentín inferior trabaje como evaporador o como condensador.',con:'Placa principal',m1:[],err:[]},
+Y6S:{n:'Válvula de 4 vías del intercambiador superior (Y6S)',t:'Válvula de 4 vías',v:'S',x:92,y:140,loc:'Vista superior: lado izquierdo, debajo de Y2E.',fn:'Hace que el serpentín superior trabaje como evaporador o como condensador.',con:'Placa principal',m1:[],err:[]},
+Y7S:{n:'Solenoide de retorno de aceite del acumulador (Y7S)',t:'Válvula solenoide',v:'F',x:322,y:420,loc:'Vista frontal: abajo a la derecha, junto al acumulador.',fn:'Regresa al compresor el aceite que se junta en el acumulador.',con:'Placa principal',m1:[],err:[]},
+S1NPH:{n:'Sensor de alta presión (S1NPH)',t:'Sensor de presión',v:'S',x:300,y:50,loc:'Vista superior: esquina de atrás a la derecha, en la línea de descarga.',fn:'Mide la presión alta. Rango 0–624 psi. Con él la placa calcula Tc, protege el compresor y controla los ventiladores.',con:'Conector X32A en A1P',m1:[42],err:['JA','E6','F4']},
+S1NPL:{n:'Sensor de baja presión (S1NPL)',t:'Sensor de presión',v:'F',x:96,y:300,loc:'Vista frontal: columna izquierda, entre Y1E y Y3E.',fn:'Mide la presión baja. Rango 0–247 psi. Con él la placa calcula Te y detecta falta de refrigerante.',con:'Conector X31A en A1P',m1:[43],err:['JC','E4','U0','E6']},
+S1PH:{n:'Presostato de alta (S1PH)',t:'Presostato',v:'F',x:96,y:210,loc:'Vista frontal: lado izquierdo, debajo de Y4S.',fn:'Protección mecánica: abre a 580 psi (4.0 MPa) y para el compresor; se restablece a 435 psi (3.0 MPa).',con:'Circuito de protección en A1P',m1:[],err:['E3']},
+R1T:{n:'Termistor de aire exterior (R1T)',t:'Termistor',v:'F',x:62,y:118,loc:'Vista frontal: arriba a la izquierda, en la entrada de aire del serpentín.',fn:'Mide la temperatura exterior. Se usa para corregir la temperatura de descarga, para el deshielo y para los bloqueos por temperatura.',con:'Conector X18A en A1P',m1:[50],err:['H9','F6']},
+R21T:{n:'Termistor de descarga del compresor (R21T)',t:'Termistor',v:'F',x:188,y:452,loc:'Vista frontal: abajo al centro, en el tubo de descarga que sale del compresor.',fn:'Mide la temperatura de descarga. Protege el compresor (F3) y controla la inyección.',con:'Conector X19A en A1P',m1:[47],err:['J3','F3']},
+R14T:{n:'Termistor del cuerpo del compresor (R14T)',t:'Termistor',v:'F',x:268,y:330,loc:'Vista frontal: pegado al cuerpo del compresor, del lado derecho.',fn:'Mide la temperatura del cuerpo del compresor. A 248°F (120°C) o más para el compresor.',con:'Conector X19A en A1P',m1:[49],err:['J3','F3']},
+R12T:{n:'Termistor de succión del compresor (R12T)',t:'Termistor',v:'F',x:292,y:250,loc:'Vista frontal: lado derecho, a media altura, en la succión del compresor.',fn:'Mide la temperatura de succión del compresor; con la baja presión da el sobrecalentamiento.',con:'Conector X15A en A7P',m1:[51],err:['J5','F4']},
+R10T:{n:'Termistor del tubo de succión (R10T)',t:'Termistor',v:'S',x:178,y:200,loc:'Vista superior: centro-izquierda (sección W-W, abajo de R9T).',fn:'Mide la temperatura del tubo de succión.',con:'Conector X29A en A1P',m1:[],err:['J5','F4']},
+R11T:{n:'Termistor de deshielo (R11T)',t:'Termistor',v:'F',x:86,y:400,loc:'Vista frontal: lado izquierdo, abajo, en el tubo de líquido del serpentín.',fn:'Mide el líquido del serpentín y decide cuándo hacer deshielo.',con:'Conector X15A en A7P',m1:[55],err:['J6','F6']},
+R8T:{n:'Termistor de gas del intercambiador superior (R8T)',t:'Termistor',v:'S',x:112,y:215,loc:'Vista superior: lado izquierdo, debajo de Y5S.',fn:'Mide el tubo de gas del serpentín superior.',con:'Conector X29A en A1P',m1:[53],err:['J6']},
+R9T:{n:'Termistor de gas del intercambiador inferior (R9T)',t:'Termistor',v:'S',x:170,y:170,loc:'Vista superior: centro-izquierda (sección W-W).',fn:'Mide el tubo de gas del serpentín inferior.',con:'Conector X29A en A1P',m1:[54],err:['J6']},
+R4T:{n:'Termistor de líquido del intercambiador superior (R4T)',t:'Termistor',v:'B',loc:'Zona B (vista frontal, abajo a la izquierda).',fn:'Mide el tubo de líquido del serpentín superior.',con:'Conector X30A en A1P',m1:[],err:['J8','F6']},
+R5T:{n:'Termistor de líquido del intercambiador inferior (R5T)',t:'Termistor',v:'B',loc:'Zona B (vista frontal, abajo a la izquierda).',fn:'Mide el tubo de líquido del serpentín inferior.',con:'Conector X30A en A1P',m1:[],err:['J8','F6']},
+R3T:{n:'Termistor de entrada del recibidor (R3T)',t:'Termistor',v:'B',loc:'Zona B, a la derecha del grupo.',fn:'Mide el líquido a la entrada del recibidor.',con:'Conector X30A en A1P',m1:[],err:['J7']},
+R6T:{n:'Termistor de gas de subenfriamiento (R6T)',t:'Termistor',v:'B',loc:'Zona B, abajo a la izquierda del grupo.',fn:'Mide el tubo de gas del intercambiador de subenfriamiento; con él se controla Y2E.',con:'Conector X30A en A1P',m1:[52],err:['J9']},
+R7T:{n:'Termistor de líquido de subenfriamiento (R7T)',t:'Termistor',v:'B',loc:'Zona B, a la derecha del grupo.',fn:'Mide el líquido que sale del intercambiador de subenfriamiento hacia las interiores.',con:'Conector X30A en A1P',m1:[],err:['J7']},
+R13T:{n:'Termistor de purga de gas del recibidor (R13T)',t:'Termistor',v:'A',loc:'Zona A, a la derecha del recibidor.',fn:'Mide el tubo de purga de gas del recibidor.',con:'Conector X17A en A7P',m1:[],err:['J9']},
+R16T:{n:'Termistor de inyección de subenfriamiento (R16T)',t:'Termistor',v:'B',loc:'Zona B, arriba del grupo.',fn:'Controla la inyección de subenfriamiento (Y4E).',con:'Placa principal',m1:[],err:['J7']},
+A1P:{n:'Placa principal (A1P)',t:'Placa electrónica',v:'F',x:205,y:150,loc:'Caja eléctrica al frente. Se llega a BS1, BS2, BS3, el display y los DIP quitando solo la tapa de inspección.',fn:'Controla todo: comunicación F1/F2, sensores, válvulas, ajustes de campo y códigos de error.',con:'—',m1:[],err:['E1','E3','E4','E9','H3','J3','J5','J6','J7','J8','J9','JA','JC','L2','LC','PJ','U1','U2','U4','U7','UA','UH']},
+A3P:{n:'Placa inverter del compresor (A3P)',t:'Placa electrónica',v:'F',x:205,y:150,loc:'Caja eléctrica, junto a la placa principal. Se enfría con refrigerante (Y5E).',fn:'Alimenta el compresor M1C (U/V/W) con frecuencia variable. Trae el puente de diodos, el módulo de potencia (IPM) y los capacitores del bus DC.',con:'Comunica con A1P',m1:[],err:['E5','H3','L1','L4','L5','L8','L9','LC','P1','P4','U2']},
+A4P:{n:'Placas de los ventiladores (A4P = M1F, A5P = M2F)',t:'Placa electrónica',v:'F',x:205,y:150,loc:'Caja eléctrica.',fn:'Son los inverters de cada motor de ventilador.',con:'Conector X1A al motor',m1:[],err:['E7','H7','L4','P4','LC']},
+A7P:{n:'Placa secundaria (A7P)',t:'Placa electrónica',v:'F',x:205,y:150,loc:'Caja eléctrica.',fn:'Lee R11T, R12T, R13T y controla Y5E y Y7E.',con:'Comunica con A1P (X20A)',m1:[],err:['E9','J5','J6','J9','LC']},
+REACTOR:{n:'Reactor y su termistor de superficie',t:'Bobina de potencia',v:'F',x:205,y:150,loc:'Caja eléctrica / circuito de potencia de la placa inverter.',fn:'Filtra la corriente del inverter. Su termistor protege contra sobrecalentamiento.',con:'Placa inverter',m1:[],err:['L3','P3']},
+Q1LD:{n:'Núcleo detector de fuga a tierra (Q1LD)',t:'Sensor de corriente',v:'F',x:205,y:150,loc:'Caja eléctrica, en los cables de alimentación.',fn:'Detecta corriente de fuga a tierra.',con:'Conector X101A en A1P',m1:[],err:['E2']},
+STOP:{n:'Válvulas de servicio (líquido, gas de succión, gas HP/LP)',t:'Válvulas manuales',v:'F',x:150,y:478,loc:'Abajo al frente, donde se conecta la tubería de campo.',fn:'Abren o cierran la unidad a la tubería. Deben estar totalmente abiertas para operar.',con:'—',m1:[],err:['E3','E4','E5','F3','L9','UF']}
+};
+// pieza(s) mencionadas en un texto (sub-código)
+function partsIn(t){const out=[];const re=/\b(R\d{1,2}T|Y\d[ES]|S1NPH|S1NPL|S1PH|M1C|M[12]F|A\dP)\b/g;let m;while(m=re.exec(t)){let k=m[1];if(k==='A5P')k='A4P';if(PARTS[k]&&!out.includes(k))out.push(k)}return out}
+
+// ===== Detalle del Modo 1 =====
+// s: pieza(s) que lo mide, u: cómo usarlo, l: límites del manual, r: referencia calculada
+const M1X={
+0:{u:'En un sistema de un solo módulo, como tu REYQ168, siempre debe dar 0. Si da 1, la placa cree que es esclava: revisa [2-51] y los DIP.'},
+1:{u:'Indica si en este momento está activo el bajo ruido ([2-22] nocturno o una señal externa). Con bajo ruido la capacidad puede bajar.'},
+2:{u:'Indica si está limitando el consumo ([2-30], [2-31] o [2-32]). Si da 1 y falta capacidad, revisa esos ajustes.'},
+5:{u:'Paso actual del objetivo de evaporación. Lo mueven [2-8] y [2-81] (confort). Te más bajo da más capacidad de enfriamiento.'},
+6:{u:'Paso actual del objetivo de condensación. Lo mueven [2-9] y [2-82]. Tc más alto da más capacidad de calefacción.'},
+10:{u:'Compáralo con las interiores instaladas. Si salen menos: revisa el cableado F1/F2, la alimentación de las interiores y las cajas BS. Si no coincide aparecen U4, UF o UH.'},
+13:{u:'En tu sistema debe dar 1. Si da otro número, revisa el cableado Q1/Q2 y los ajustes maestra/esclava.'},
+17:{u:'Muestra el último error con su sub-código, alternando cada 1 s. El sub-código dice la causa y la ubicación. Decodifícalo en la pestaña Errores.'},
+18:{u:'Penúltimo error. Sirve para ver si un problema se repite.'},
+19:{u:'Antepenúltimo error.'},
+40:{u:'Nivel de confort en enfriamiento que está aplicando ([2-81]). Eco ahorra energía; Potente llega más rápido.'},
+41:{u:'Nivel de confort en calefacción que está aplicando ([2-82]).'},
+42:{s:['S1NPH'],u:'Presión de descarga/condensación. Si sube mucho en enfriamiento: serpentín sucio, ventiladores, aire recirculando, exceso de refrigerante o válvula cerrada.',l:'Rango del sensor 0–624 psi. El presostato S1PH abre a 580 psi (E3) y se restablece a 435 psi.',r:'En calefacción, el objetivo Tc de 38–46°C (100–115°F) equivale aprox. a 319–390 psig de R-410A.'},
+43:{s:['S1NPL'],u:'Presión de succión/evaporación. Si baja mucho: falta de refrigerante, restricción, válvula de servicio cerrada o poca carga en las interiores.',l:'Rango del sensor 0–247 psi. Error E4 a 10.2 psi o menos con el compresor en marcha. Aviso U0 (falta de refrigerante) a 14.5 psi o menos.',r:'En enfriamiento, el objetivo Te de 6–17°C (43–63°F) equivale aprox. a 125–178 psig de R-410A.'},
+44:{s:['M1C'],u:'Velocidad del compresor. A carga baja trabaja lento; si se queda al máximo mucho tiempo y no llega a la temperatura, falta capacidad o refrigerante.',l:'Rango de trabajo del compresor: 15–140 rps.'},
+45:{s:['Y1E'],u:'Apertura de la válvula del serpentín superior en pulsos ÷10. En calefacción la usa para controlar el sobrecalentamiento.'},
+46:{s:['Y3E'],u:'Apertura de la válvula del serpentín inferior en pulsos ÷10.'},
+47:{s:['R21T'],u:'Temperatura de descarga. Alta = sobrecalentamiento alto, falta de refrigerante o compresor forzado. Muy baja con succión fría = posible retorno de líquido.',l:'F3: 275°F (135°C) o más, o 248°F (120°C) o más durante 10 min seguidos.'},
+49:{s:['R14T'],u:'Temperatura del cuerpo del compresor.',l:'Para el compresor a 248°F (120°C). F3 si se queda en 239°F (115°C) o más 10 min seguidos.'},
+50:{s:['R1T'],u:'Temperatura ambiente. Se usa para el deshielo, los bloqueos de bomba de calor ([2-78]) y el calentador auxiliar ([2-97]). Compárala con un termómetro: si no coincide, revisa R1T (H9).'},
+51:{s:['R12T'],u:'Temperatura de succión. Restando la temperatura de saturación de la baja presión ([1-43]) obtienes el sobrecalentamiento. Muy bajo = retorno de líquido (F4).'},
+52:{s:['R6T'],u:'Gas a la salida del intercambiador de subenfriamiento. Con él se controla Y2E.'},
+53:{s:['R8T'],u:'Gas del serpentín superior. Compáralo con [1-54]: los dos serpentines deben trabajar parecido.'},
+54:{s:['R9T'],u:'Gas del serpentín inferior.'},
+55:{s:['R11T'],u:'Temperatura de líquido del serpentín que se usa para decidir el deshielo en calefacción.'},
+56:{s:['M1C'],u:'Horas acumuladas del compresor ÷100. Sirve para el mantenimiento y el historial del equipo.'}};
+
+// ===== Detalle de los códigos de error principales =====
+// d: cómo lo detecta, c: cuándo se activa, k: causas probables, p: piezas afectadas
+const EX={
+E1:{d:'La placa principal revisa el hardware de comunicación con las interiores.',c:'La comunicación a nivel de hardware no es normal.',k:['Placa principal A1P defectuosa','Mala conexión de la línea de comunicación interior–exterior'],p:['A1P']},
+E2:{d:'Detecta corriente de fuga en el circuito de detección de fuga a tierra, o que falta el núcleo detector.',c:'Hay corriente de fuga (sub 01/02/03), o no circula corriente por X101A al energizar (sub 06/07/08).',k:['Falla a tierra (compresor, ventilador o cableado)','Cables mal pasados por el sensor de corriente','Compresión de líquido momentánea o compresor dañado','Conector X101A suelto o cable cortado'],p:['Q1LD','M1C','A1P']},
+E3:{d:'Revisa la continuidad del presostato de alta S1PH en el circuito de protección.',c:'El presostato abre a 580 psi (4.0 MPa); se restablece a 435 psi (3.0 MPa).',k:['Presión alta real: válvulas de servicio cerradas, exceso de refrigerante, serpentín sucio o falla de ventilador','Presostato defectuoso','Placa principal defectuosa','Corte momentáneo de energía','Sensor de alta defectuoso'],p:['S1PH','S1NPH','M1F','M2F','STOP','A1P']},
+E4:{d:'La placa principal compara la presión del sensor de baja.',c:'La presión baja cae a 10.2 psi (0.07 MPa) o menos con el compresor en marcha.',k:['Caída anormal de la presión baja (falta de refrigerante o restricción)','Válvula de servicio cerrada','Sensor de baja defectuoso','Placa principal defectuosa'],p:['S1NPL','STOP','A1P']},
+E5:{d:'La placa inverter lee la forma de onda de corriente en las fases U/V/W del compresor.',c:'El motor no arranca ni en el modo de arranque forzado.',k:['Compresor trabado','Diferencia de presión alta (72.5 psi o más) al arrancar','Error de conexión U/V/W','Placa inverter defectuosa','Válvula de servicio cerrada'],p:['M1C','A3P','STOP']},
+E6:{d:'Compara la corriente teórica del compresor (calculada con rps y presiones) contra la corriente real.',c:'La corriente real es 130% o más de la teórica durante 30 min.',k:['Compresor dañado','Sensor de alta o de baja defectuoso','Placa principal o inverter defectuosa'],p:['M1C','S1NPH','S1NPL','A1P','A3P']},
+E7:{d:'Mide la corriente de la placa del ventilador y las revoluciones por el sensor Hall del motor.',c:'Sobrecorriente 4 veces, o revoluciones bajas por 6 s con el motor en marcha. Se borra solo si el ventilador trabaja bien 5 min.',k:['Motor del ventilador dañado','Arnés o conector suelto entre motor y placa','Algo atorado en el ventilador'],p:['M1F','M2F','A4P']},
+E9:{d:'Revisa la continuidad de las bobinas de las válvulas de expansión.',c:'No circula corriente por el común (COM+) al energizar.',k:['Conector de la válvula suelto','Bobina de la válvula dañada','Placa principal defectuosa'],p:['Y1E','Y2E','Y3E','Y4E','Y5E','Y7E','A1P','A7P']},
+F3:{d:'Lee la temperatura de descarga (R21T) y la del cuerpo del compresor (R14T).',c:'Descarga de 275°F (135°C) o más, o 248°F (120°C) o más por 10 min. Cuerpo de 248°F (120°C) o más, o 239°F (115°C) o más por 10 min.',k:['Descarga caliente de verdad: falta de refrigerante, válvulas cerradas, tubos de la caja BS invertidos','Termistor de descarga o de cuerpo defectuoso','Placa principal defectuosa'],p:['R21T','R14T','M1C','Y4E','STOP']},
+F4:{d:'En enfriamiento busca que regrese líquido al compresor, por temperaturas y presiones.',c:'Retorno húmedo en la exterior: aviso a los 90 min y error a los 120 min. En interiores: aviso a los 45 min.',k:['Termistor de succión, de succión del compresor o de descarga defectuoso','Sensor de alta defectuoso','Válvula de expansión de una interior defectuosa','Filtro de aire sucio en interiores'],p:['R10T','R12T','R21T','S1NPH']},
+F6:{d:'En la prueba de operación calcula la carga con la temperatura exterior, la de deshielo y la de líquido.',c:'La carga calculada pasa en 30% o más la carga normal.',k:['Exceso de refrigerante','Termistor de aire exterior, de deshielo o de líquido desconectado'],p:['R1T','R11T','R4T','R5T']},
+F9:{d:'Revisa la continuidad de las bobinas de las válvulas de la caja BS.',c:'No circula corriente por el común (COM+) al energizar.',k:['Conector de la válvula de la caja BS suelto','Bobina dañada','Placa de la caja BS defectuosa'],p:[]},
+H3:{d:'Revisa la comunicación por los arneses entre las placas.',c:'No hay comunicación normal entre placas con el compresor parado.',k:['Puentes o arneses mal conectados entre placas','Placa principal A1P o placa inverter defectuosa'],p:['A1P','A3P']},
+H7:{d:'Revisa la señal del motor del ventilador al arrancar y el sensor de corriente de la placa del ventilador.',c:'Señal anormal al arrancar el ventilador (sub 01/02), o sensor de corriente anormal (sub 21/22).',k:['Circuito del motor dañado','Cables del motor cortados o en corto','Conector suelto','Placa del ventilador o inverter defectuosa'],p:['M1F','M2F','A4P','A3P']},
+H9:{d:'Lee la temperatura del termistor de aire exterior.',c:'Con el sistema en marcha, el termistor está abierto o en corto.',k:['Mala conexión del termistor','Termistor dañado','Placa principal defectuosa'],p:['R1T','A1P']},
+J3:{d:'Lee los termistores de descarga y de cuerpo del compresor.',c:'Termistor abierto o en corto con el sistema en marcha.',k:['Mala conexión (X19A)','Termistor dañado','Placa principal defectuosa'],p:['R21T','R14T','A1P']},
+J5:{d:'Lee los termistores de succión.',c:'Termistor abierto o en corto, o lectura fuera de lo lógico.',k:['Mala conexión (R12T: X15A en A7P; R10T: X29A en A1P)','Termistor dañado','Placa defectuosa'],p:['R12T','R10T','A1P','A7P']},
+J6:{d:'Lee los termistores de deshielo y de gas de los serpentines.',c:'Termistor abierto o en corto, o lectura fuera de lo lógico.',k:['Mala conexión','Termistor dañado','Placa defectuosa'],p:['R11T','R8T','R9T','A1P','A7P']},
+J7:{d:'Lee los termistores de entrada del recibidor, de líquido de subenfriamiento y de inyección.',c:'Termistor abierto o en corto.',k:['Mala conexión (X30A)','Termistor dañado','Placa principal defectuosa'],p:['R3T','R7T','R16T','A1P']},
+J8:{d:'Lee los termistores de líquido de los serpentines.',c:'Termistor abierto o en corto.',k:['Mala conexión (X30A)','Termistor dañado','Placa principal defectuosa'],p:['R4T','R5T','A1P']},
+J9:{d:'Lee los termistores de gas de subenfriamiento y de purga del recibidor.',c:'Termistor abierto o en corto, o lectura fuera de lo lógico.',k:['Mala conexión (R6T: X30A; R13T: X17A en A7P)','Termistor dañado','Placa defectuosa'],p:['R6T','R13T','A1P','A7P']},
+JA:{d:'Lee la señal del sensor de alta presión.',c:'Sensor en corto o abierto (rango 0–624 psi).',k:['Sensor de alta dañado','Sensor de baja conectado en lugar del de alta','Placa principal defectuosa','Mala conexión (X32A)'],p:['S1NPH','A1P']},
+JC:{d:'Lee la señal del sensor de baja presión.',c:'Sensor en corto o abierto (rango 0–247 psi).',k:['Sensor de baja dañado','Sensor de alta conectado en lugar del de baja','Placa principal defectuosa','Mala conexión (X31A)'],p:['S1NPL','A1P']},
+L1:{d:'Mide la corriente antes del arranque del compresor y durante el arranque sincronizado.',c:'Sobrecorriente al sacar la forma de onda, falla del sensor de corriente o falla del IPM.',k:['Placa inverter dañada','IPM dañado','Sensor de corriente dañado','Circuito de disparo dañado'],p:['A3P','M1C']},
+L2:{d:'El circuito de frecuencia de la placa principal detecta un corte de energía.',c:'Corte momentáneo de energía durante la prueba de operación.',k:['Cableado defectuoso','Placa principal defectuosa'],p:['A1P']},
+L3:{d:'Lee el termistor de superficie del reactor.',c:'El reactor pasa la temperatura permitida.',k:['Arnés mal conectado','Termistor del reactor dañado','Placa inverter defectuosa'],p:['REACTOR','A3P']},
+L4:{d:'Lee el termistor dentro del módulo de potencia de la placa inverter o de la placa del ventilador.',c:'La temperatura de las aletas pasa el límite (mala transferencia de calor de la placa de enfriamiento).',k:['Placa de enfriamiento sin tornillos o mal apretada','Falta de refrigerante (U0), que enfría menos la placa','Placa defectuosa','Temperatura exterior muy alta','Voltaje incorrecto','Conectores flojos'],p:['A3P','A4P','Y5E']},
+L5:{d:'Mide la corriente en el transistor de potencia.',c:'Pasa una sobrecorriente instantánea.',k:['Bobinado del compresor dañado (cortado o mal aislado)','Compresor trabado','Placa inverter defectuosa'],p:['M1C','A3P']},
+L8:{d:'Mide la corriente secundaria del inverter.',c:'La corriente del inverter pasa cierto valor.',k:['Compresor sobrecargado','Bobinado o cableado del compresor cortado','Placa inverter defectuosa','Voltaje incorrecto'],p:['M1C','A3P']},
+L9:{d:'Revisa la forma de onda del compresor al arrancar.',c:'El arranque del compresor no termina.',k:['Válvula de servicio cerrada','Compresor dañado','Cables del compresor mal conectados','Mucha diferencia de presión antes de arrancar','Placa inverter defectuosa'],p:['M1C','A3P','STOP']},
+LC:{d:'Revisa la comunicación entre la placa inverter (o la del ventilador) y la principal.',c:'No hay comunicación normal por cierto tiempo.',k:['Mala conexión entre placas','Placa principal defectuosa (bloque de transmisión)','Filtro de ruido, compresor o motor dañado','Ruido eléctrico externo','Placa inverter o de ventilador dañada'],p:['A1P','A3P','A4P','A7P']},
+P1:{d:'La placa mide el desbalance del voltaje de alimentación.',c:'El desbalance pasa unos 12 V. No para la unidad; P1 aparece al presionar el botón de inspección.',k:['Fase abierta','Desbalance entre fases','Capacitor del circuito principal dañado','Placa inverter defectuosa','Contactor o relé dañado','Cableado de potencia defectuoso'],p:['A3P']},
+P3:{d:'Lee el termistor de superficie del reactor.',c:'Termistor abierto o en corto con el sistema en marcha.',k:['Mala conexión','Termistor del reactor dañado','Placa inverter defectuosa'],p:['REACTOR','A3P']},
+P4:{d:'Mide la resistencia de los termistores de aletas con el compresor o ventilador parado.',c:'Resistencia equivalente a abierto o en corto. No para la unidad; aparece con el botón de inspección.',k:['Termistor de aletas dañado','Placa inverter o de ventilador defectuosa','Compresor o motor dañado'],p:['A3P','A4P']},
+PJ:{d:'Compara el tipo de placa inverter con la configuración de la principal.',c:'El tipo de placa no coincide.',k:['Placa de tipo distinto','Falta hacer el ajuste de campo después de cambiar la placa principal'],p:['A1P','A3P']},
+U0:{d:'Detecta falta de refrigerante por la presión baja o por la diferencia de temperatura en la succión.',c:'Presión baja de 14.5 psi (0.1 MPa) o menos. Es aviso: la unidad sigue operando.',k:['Falta de refrigerante o restricción (tubería mal hecha)','Termistor dañado','Sensor de baja dañado','Placa principal defectuosa'],p:['S1NPL','R12T','R10T','A1P']},
+U1:{d:'El circuito de detección de fases revisa el orden de las fases.',c:'Fases invertidas o fase T abierta.',k:['Fases invertidas en la alimentación','Fase T abierta','Placa principal defectuosa'],p:['A1P']},
+U2:{d:'Mide el voltaje del capacitor del bus DC en la placa inverter.',c:'En modelos de 460 V (tu XAYDU), el bus DC cae debajo de 380 VDC.',k:['Voltaje de alimentación anormal','Corte momentáneo','Fase abierta','Placa inverter o principal defectuosa','Compresor o motor del ventilador dañado','Cableado de potencia o de señal defectuoso'],p:['A3P','A1P','M1C']},
+U3:{d:'Revisa si se hizo la prueba de operación.',c:'La unidad arranca sin haber hecho la prueba.',k:['Falta hacer la prueba de operación (o se interrumpió)'],p:[]},
+U4:{d:'Revisa si la comunicación interior–exterior por F1/F2 es normal.',c:'No hay comunicación normal por cierto tiempo.',k:['Fase abierta en la alimentación','F1/F2 en corto o mal cableado','Exterior sin energía','Dirección de sistema no coincide','Placa interior o principal defectuosa','Función multi-inquilino activa'],p:['A1P']},
+U5:{d:'Revisa la comunicación entre la interior y su control remoto.',c:'No hay comunicación normal por cierto tiempo.',k:['Falla de comunicación interior–control','Dos controles configurados como principal','Placa de la interior o del control dañada','Ruido eléctrico'],p:[]},
+U7:{d:'Revisa la comunicación entre exteriores y con el adaptador externo.',c:'No hay comunicación normal por cierto tiempo.',k:['Cableado entre exteriores o al adaptador mal hecho','Ajuste frío/calor o dirección unificada incorrecta','Placa principal o adaptador defectuoso'],p:['A1P']},
+U8:{d:'Revisa la comunicación entre el control principal y el secundario.',c:'No hay comunicación normal por cierto tiempo.',k:['Falla entre los dos controles','Placa del control dañada'],p:[]},
+U9:{d:'La exterior recibe la señal de error de otra interior del mismo sistema.',c:'Otra interior del sistema ya tiene un error.',k:['Falla de comunicación de otra interior','Válvula de expansión o placa de otra interior dañada','Cableado mal hecho','Función multi-inquilino activa'],p:[]},
+UA:{d:'Compara tipo de refrigerante, cantidad de interiores y comunicación entre interiores, cajas BS y exterior.',c:'Se detecta cualquiera de esas anomalías.',k:['Demasiadas interiores conectadas','Placa principal defectuosa','Refrigerante distinto entre interior y exterior','Falta ajuste después de cambiar la placa principal'],p:['A1P']},
+UE:{d:'Revisa la comunicación entre la interior y el control centralizado.',c:'No hay comunicación normal por cierto tiempo.',k:['Falla entre el control central y la interior','Conector de ajuste del control principal suelto','Placa del control central o de la interior dañada'],p:[]},
+UF:{d:'En la prueba compara las interiores que comunican con las que cambian de temperatura.',c:'No coinciden (tubería y cableado cruzados).',k:['Cableado de comunicación cruzado o mal hecho','No se hizo la prueba de operación','Placa interior defectuosa','Válvula de servicio cerrada'],p:['STOP','A1P']},
+UH:{d:'Detecta una interior sin dirección automática.',c:'Se detecta la anomalía.',k:['Cableado de comunicación mal hecho','Placa interior defectuosa','Placa principal A1P defectuosa'],p:['A1P']}};
+
+// Consecuencias de cada código (qué le pasa al equipo y qué riesgo hay si se ignora)
+const CQ={
+E1:'La exterior no puede controlar el sistema y todo se detiene. Si se cambia la placa A1P hay que volver a hacer los ajustes de campo.',
+E2:'El compresor se detiene por seguridad eléctrica. Hay riesgo de descarga eléctrica y de daño al compresor: no se debe resetear varias veces sin medir el aislamiento (megger) del compresor y los motores.',
+E3:'El compresor se detiene. Si se repite, el sistema se bloquea (E3-07/18) y hay que resetear. Trabajar con presión alta sostenida daña el compresor, degrada el aceite y aumenta el consumo.',
+E4:'El compresor se detiene para protegerse de la presión baja. Seguir trabajando así sobrecalienta el compresor (poco gas de retorno que lo enfríe) y puede congelar los serpentines de las interiores.',
+E5:'El compresor no arranca y el sistema no enfría ni calienta. Resetear muchas veces sin diagnosticar puede dañar el compresor o la placa inverter.',
+E6:'Indica que el compresor consume más corriente de lo normal (posible desgaste o daño interno). Si continúa, el compresor puede fallar por completo.',
+E7:'El ventilador no gira bien. En enfriamiento sube la presión alta (puede terminar en E3) y en calefacción el deshielo es malo. La unidad se detiene.',
+E9:'La placa no puede controlar esa válvula de expansión. El sistema se detiene para evitar retorno de líquido o descarga muy caliente.',
+F3:'El compresor se detiene para no dañarse por calor: el aceite se degrada y el aislamiento del bobinado se daña. Casi siempre es síntoma de falta de refrigerante o de una válvula cerrada.',
+F4:'Regresa líquido al compresor: hay riesgo de golpe de líquido y de lavado del aceite (mala lubricación). Primero da aviso y, si sigue, detiene la operación.',
+F6:'Con exceso de refrigerante sube la presión alta, aumenta el consumo y puede regresar líquido al compresor. Hay que ajustar la carga a la calculada.',
+F9:'La caja BS no controla el flujo de refrigerante: las interiores conectadas a esa caja no enfrían o no calientan bien.',
+H3:'Las placas no se comunican; el compresor no puede arrancar y el sistema queda detenido.',
+H7:'El ventilador no se controla bien y la unidad se detiene. Puede subir la presión alta en enfriamiento.',
+H9:'Sin la temperatura exterior la placa no puede decidir bien el deshielo, los bloqueos ni las correcciones de descarga. El sistema se detiene.',
+J3:'Sin la temperatura de descarga o del cuerpo del compresor se pierde la protección contra sobrecalentamiento. El sistema se detiene para proteger el compresor.',
+J5:'Sin la temperatura de succión no se puede calcular el sobrecalentamiento: hay riesgo de retorno de líquido. El sistema se detiene.',
+J6:'Sin estas temperaturas no se controla bien el deshielo ni los serpentines. El sistema se detiene.',
+J7:'Sin estas temperaturas no se controla bien el subenfriamiento ni la inyección. El sistema se detiene.',
+J8:'Sin la temperatura de líquido de los serpentines no se controlan bien las válvulas de expansión. El sistema se detiene.',
+J9:'Sin estas temperaturas no se controlan bien el subenfriamiento ni el recibidor. El sistema se detiene.',
+JA:'Sin la presión alta se pierde el control de capacidad y de ventiladores y la protección del compresor. El sistema se detiene.',
+JC:'Sin la presión baja se pierde el control de capacidad y la protección contra falta de refrigerante. El sistema se detiene.',
+L1:'El compresor no puede operar. Resetear muchas veces puede terminar de dañar la placa inverter.',
+L2:'La prueba de operación se interrumpe; hay que repetirla cuando la energía esté estable.',
+L3:'Se reduce o detiene la operación para proteger el circuito de potencia del sobrecalentamiento.',
+L4:'Se reduce la capacidad o se detiene para proteger la electrónica. Si la placa no se enfría bien (falta de gas, placa de enfriamiento floja), la placa inverter se puede quemar.',
+L5:'El compresor se detiene de inmediato. Puede ser un compresor en corto o trabado: medir el bobinado (resistencia y aislamiento) antes de volver a arrancar.',
+L8:'El compresor se detiene por sobrecarga. Si continúa, se dañan el compresor o la placa inverter.',
+L9:'El compresor no termina de arrancar y el sistema no opera. Revisar válvulas de servicio y la igualación de presiones antes de reintentar.',
+LC:'Sin comunicación entre placas el compresor o el ventilador no arrancan y el sistema queda detenido.',
+P1:'Es un aviso: la unidad sigue trabajando. Un desbalance de voltaje calienta los capacitores y los motores y acorta la vida de la placa inverter.',
+P3:'Es un aviso: se pierde la protección térmica del reactor.',
+P4:'Es un aviso: se pierde la protección térmica de la placa inverter o del ventilador.',
+PJ:'El sistema no opera hasta que se corrija el ajuste o se ponga la placa correcta.',
+U0:'Es un aviso: la unidad sigue trabajando, pero con menos capacidad, el compresor más caliente (puede terminar en F3) y riesgo de congelar serpentines. Hay que buscar la fuga o la restricción.',
+U1:'El sistema no arranca: protege contra el giro inverso y contra la operación con una fase perdida.',
+U2:'El inverter se apaga por voltaje bajo en el bus DC. Si se repite, se daña la placa inverter.',
+U3:'La unidad no opera normalmente hasta que se haga la prueba de operación.',
+U4:'Las interiores sin comunicación no operan; según la falla se detiene todo el sistema.',
+U5:'La interior no recibe órdenes de su control remoto.',
+U7:'Las exteriores no se coordinan; el sistema se detiene.',
+U8:'El control secundario no funciona.',
+U9:'El sistema se ve afectado por la falla de otra interior; revisar primero esa interior.',
+UA:'El sistema no opera hasta que la combinación sea correcta.',
+UE:'Se pierde el control centralizado de esa interior.',
+UF:'El sistema no opera bien hasta que el cableado y la tubería coincidan y se haga la prueba.',
+UH:'El sistema no opera hasta que todas las interiores tengan dirección.'};
+// palabras de la descripción que señalan una pieza
+const KW=[[/placa inverter|inverter 1|IPM|IGBT|capacitor|sensor de corriente|bus DC|puente de diodos/i,'A3P'],[/placa del ventilador|fan PCB/i,'A4P'],[/placa principal|placa de la unidad exterior|arnés anormal/i,'A1P'],[/placa secundaria/i,'A7P'],[/presostato/i,'S1PH'],[/fuga a tierra|núcleo de detección/i,'Q1LD'],[/reactor/i,'REACTOR'],[/válvulas? de servicio/i,'STOP'],[/baja presión anormal/i,'S1NPL'],[/compresor/i,'M1C']];
+function partsFor(m,t){const p=partsIn(t);for(const[re,k]of KW)if(re.test(t)&&!p.includes(k))p.push(k);return p}
+function subDetail(m,x){const sub=x[1];const so=solFor(m,sub);let pp=partsFor(m,x[2]);let guess=false;
+  if(!pp.length&&EX[m]&&EX[m].p.length){pp=EX[m].p;guess=true}
+  const X=EX[m];
+  return`<div class="sd">
+  <div class="loc ${x[3]}">Unidad: ${esc(LOCN[x[3]])}</div>
+  <div class="sdh">${esc(m)}-${esc(sub)} · ${esc(x[2])}</div>
+  ${pp.length?`<div class="sdk"><b>${guess?'Piezas que pueden estar involucradas':'Pieza afectada'}</b>${pp.map(k=>`<div class="sdp"><div class="nm">${esc(PARTS[k].n)}</div><div class="dt"><div><b>Dónde está</b>${esc(PARTS[k].loc)}</div><div><b>Qué hace</b>${esc(PARTS[k].fn)}</div><div><b>Conexión</b>${esc(PARTS[k].con)}</div></div><div class="pl" style="margin-top:6px"><button class="pb" data-part="${k}"><b>Ver en el dibujo</b></button>${PARTS[k].m1.map(n=>`<button class="pb" data-m1="${n}"><b>Leer [1-${n}]</b></button>`).join('')}</div></div>`).join('')}</div>`:''}
+  ${CQ[m]?`<div class="sdk cq"><b>Consecuencias</b>${esc(CQ[m])}</div>`:''}
+  ${so?`<div class="sdk sol"><b>Qué revisar primero</b>${esc(so)}</div>`:''}
+  ${X?`<div class="sdk"><b>Cómo lo detecta la placa</b>${esc(X.d)}</div><div class="sdk"><b>Cuándo se activa</b>${esc(X.c)}</div><div class="sdk"><b>Causas probables</b><ul>${X.k.map(c=>`<li>${esc(c)}</li>`).join('')}</ul></div>`:''}
+  <div class="sdk"><b>Después de reparar</b>Pulsa BS3 en la placa para borrar el código y que reintente. Revisa en [1-17] que no vuelva a aparecer.</div>
+  </div>`}
+
+let decQ='';let selPart='';
+const AL={
+'1-0':'maestra esclava quien es maestra unidad principal','1-1':'bajo ruido activo esta en bajo ruido silencioso','1-2':'limitacion de consumo demanda activa',
+'1-5':'te objetivo evaporacion posicion','1-6':'tc objetivo condensacion posicion',
+'1-10':'cuantas interiores unidades interiores conectadas numero de evaporadoras','1-13':'cuantas exteriores unidades exteriores conectadas condensadoras',
+'1-17':'ultimo codigo de error ultimo error error reciente error actual falla alarma codigo de falla','1-18':'penultimo error segundo error error anterior','1-19':'antepenultimo error tercer error errores viejos historial de errores',
+'1-40':'confort enfriamiento actual','1-41':'confort calefaccion actual',
+'1-42':'presion alta presion de descarga high pressure psi alta','1-43':'presion baja presion de succion low pressure psi baja',
+'1-44':'hz compresor frecuencia velocidad del compresor rpm','1-45':'eev valvula de expansion superior pulsos apertura','1-46':'eev valvula de expansion inferior pulsos apertura',
+'1-47':'temperatura de descarga termistor descarga','1-49':'temperatura cuerpo del compresor carcasa','1-50':'temperatura exterior ambiente aire exterior',
+'1-51':'temperatura de succion termistor succion sobrecalentamiento','1-52':'subenfriamiento temperatura gas subenfriamiento','1-53':'temperatura serpentin superior intercambiador gas',
+'1-54':'temperatura serpentin inferior intercambiador gas','1-55':'deshielo descongelamiento deicer temperatura','1-56':'horas compresor horas de trabajo tiempo de marcha horometro',
+'2-0':'selector frio calor unificado krc19','2-2':'direccion bajo ruido demanda dta104','2-5':'ventilador interior forzado alta revisar cableado cruzado cuales no comunican',
+'2-6':'termostato forzado prueba encender todas las interiores','2-8':'te objetivo enfriamiento evaporacion temperatura de evaporacion','2-9':'tc objetivo calefaccion condensacion',
+'2-12':'entrada externa bajo ruido demanda adaptador','2-13':'direccion airnet service checker','2-16':'bloqueo bomba de calor calentador auxiliar tipo 1',
+'2-18':'presion estatica alta ventilador exterior ducto','2-20':'cargar refrigerante carga adicional agregar gas meter refrigerante',
+'2-21':'recuperar refrigerante hacer vacio vacio recuperacion abrir valvulas sacar gas','2-22':'bajo ruido nocturno automatico silencioso de noche',
+'2-25':'nivel bajo ruido externo','2-26':'hora inicio bajo ruido','2-27':'hora fin bajo ruido','2-28':'revisar transistores inverter prueba de compresor igbt',
+'2-29':'prioridad de capacidad','2-30':'demanda 1 limitar consumo','2-31':'demanda 2 limitar consumo','2-32':'demanda permanente limitar consumo siempre',
+'2-34':'velocidad ventilador interior baja l tap','2-35':'desnivel exterior abajo 40 m altura','2-37':'bloqueo bomba de calor calentador auxiliar tipo 2',
+'2-38':'emergencia apagar compresor maestra deshabilitar','2-39':'emergencia esclava 1','2-40':'emergencia esclava 2','2-42':'ruido ventilador exterior',
+'2-45':'enfriamiento baja temperatura ambiente invierno frio','2-47':'te objetivo recuperacion de calor','2-49':'desnivel exterior arriba 50 m altura',
+'2-51':'forzar maestra esclava secuencia','2-60':'horno de gas furnace','2-62':'aprendizaje capacidad','2-71':'tiempo cambio caja bs conmutacion',
+'2-78':'temperatura bloqueo bomba de calor lockout','2-79':'diferencial bloqueo bomba de calor','2-81':'confort enfriamiento eco rapido potente','2-82':'confort calefaccion eco rapido potente',
+'2-89':'nieve ventilador intermitente','2-90':'interior sin energia desconectada mantenimiento u4','2-92':'limite te objetivo humedad','2-97':'calentador auxiliar temperatura maxima','2-98':'diferencial calentador auxiliar'};
+const nrm=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9\- ]/g,' ');
+const STOP=new Set('de el la los las que quiero ver buscar como cual cuál mi un una del al en para por es se y o me dime muestra mostrar saber donde esta hay la lo le con'.split(' '));
+const ITEMS=[...M1.map(x=>({k:'1-'+x[0],m:1,x})),...M2.map(x=>({k:'2-'+x[0],m:2,x}))].map(it=>({...it,al:nrm(AL[it.k]||''),tx:nrm(it.x[1]+' '+it.x[2])}));
+function ask(q){
+  const raw=q.trim();if(!raw){$('#ans').innerHTML='';return}
+  const nq=nrm(raw);let res=[];
+  const ec=raw.toUpperCase().replace(/\s+/g,'').match(/^([A-Z][0-9A-Z])-?(\d\d)?$/);
+  const pc=nq.match(/\b([12])\s*-\s*(\d{1,2})\b/);
+  if(pc){res=ITEMS.filter(i=>i.k===pc[1]+'-'+(+pc[2]))}
+  else if(ec&&ERR.mains.some(m=>m[0]===ec[1])){$('#ans').innerHTML=`<p class="lead">Es un código de error:</p><article class="c dec wide"><div class="res">${decode(raw)}</div></article>`;return}
+  else{
+    const tk=nq.split(/\s+/).filter(w=>w&&!STOP.has(w));
+    res=ITEMS.map(i=>{let sc=0;if(i.al&&nq.includes(i.al.split(' ').slice(0,3).join(' ')))sc+=8;
+      for(const w of tk){if((' '+i.al+' ').includes(' '+w+' '))sc+=3;else if(i.al.includes(w))sc+=2;else if(i.tx.includes(w))sc+=1}return{...i,sc}})
+      .filter(i=>i.sc>0).sort((a,b)=>b.sc-a.sc);
+    if(res.length)res=res.filter(i=>i.sc>=res[0].sc*0.6).slice(0,3);
+  }
+  const pq=raw.toUpperCase().replace(/\s+/g,'');const pk=Object.keys(PARTS).find(k=>k===pq||(pq==='A5P'&&k==='A4P'));
+  const pTok=nq.split(/\s+/).filter(w=>w.length>2&&!STOP.has(w));
+  let pres=pk?[pk]:Object.keys(PARTS).map(k=>{const P=PARTS[k];const t=nrm(P.n+' '+P.t+' '+P.fn);let sc=0;for(const w of pTok)if(t.includes(w))sc+=(nrm(P.n).includes(w)?3:1);if(/donde|pieza|ubicacion|sensor|termistor|valvula|placa|presostato|ventilador|compresor/.test(nq))sc+=sc?1:0;return[k,sc]}).filter(x=>x[1]>=4||(pk)).sort((a,b)=>b[1]-a[1]).filter((x,i,a)=>x[1]>=a[0][1]*0.75).slice(0,2).map(x=>x[0]);
+  if(pk)res=[];
+  if(pres.length&&(!res.length||/donde|pieza|ubicacion|termistor|sensor|valvula|placa|presostato/.test(nq))){$('#ans').innerHTML=`<p class="lead">${res.length?'Piezas y parámetros:':'Pieza encontrada:'}</p>`+pres.map(partCard).join('')+res.map(i=>i.m===1?cardM1(i.x):cardM2(i.x)).join('');return}
+  if(!res.length){$('#ans').innerHTML='<p class="lead">No encontré nada con eso. Pruebe con otras palabras (presión, error, vacío, termistor de descarga) o un código como 1-17, 2-20, E3-02 o R21T.</p>';return}
+  $('#ans').innerHTML=`<p class="lead">${res.length>1?'Esto es lo que encontré:':'Esto es lo que buscas:'}</p>`+res.map(i=>i.m===1?cardM1(i.x):cardM2(i.x)).join('');
+}
+const CHIPS=['Último código de error','Dónde está el sensor de baja','Termistor de descarga','Presión alta','Presión baja','Hz del compresor','Cuántas interiores','Hacer vacío','Cargar refrigerante','Bajo ruido nocturno','Temperatura exterior'];
+function decode(q){
+  const t=q.toUpperCase().replace(/[^A-Z0-9]/g,'');if(!t)return'<p class="note">Escriba el código como aparece, por ejemplo E3-02, E302 o J3 16.</p>';
+  const m=t.slice(0,2),sub=t.slice(2,4);const mn=ERR.mains.find(x=>x[0]===m);
+  if(!mn)return`<p>No encuentro el código principal <b>${esc(m)}</b> en el manual.</p>`;
+  const ss=ERR.subs.filter(x=>x[0]===m);
+  let h=`<div class="nm" style="font-size:20px">${esc(m)} — ${esc(mn[1])}</div><div class="note">${esc(GRPN[mn[2]])} · luz de operación ${esc(mn[3])} · manual de servicio pág. ${esc(mn[4])}${mn[5]?' · puede ser solo aviso (el sistema sigue operando)':''}</div>`;
+  if(!sub)return h+(EX[m]?`<div class="dt">${exInfo(m)}</div>`:'')+(CQ[m]?`<div class="sdk cq"><b>Consecuencias</b>${esc(CQ[m])}</div>`:'')+`<p class="note">Escriba también el sub-código (los 2 dígitos que alternan) para saber la pieza exacta y la ubicación.</p>`;
+  const hits=ss.filter(x=>x[1]===sub);
+  if(!hits.length)return h+`<p>El sub-código <b>${esc(sub)}</b> no aparece en la tabla para ${esc(m)}. Sub-códigos conocidos: ${ss.map(x=>x[1]).join(', ')||'ninguno listado'}.</p>`;
+  return h+hits.map(x=>subDetail(m,x)).join('');
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pBtn=k=>PARTS[k]?`<button class="pb" data-part="${k}"><b>${esc(k==='A4P'?'A4P/A5P':k==='REACTOR'?'Reactor':k==='STOP'?'Válv. servicio':k==='E1HC'?'E1HC/E2HC':k==='Q1LD'?'Q1LD':k)}</b> · ${esc(PARTS[k].t)}</button>`:'';
+function partInfo(k,full){const P=PARTS[k];if(!P)return'';return`<div class="dt"><div><b>Dónde está</b>${esc(P.loc)}</div><div><b>Qué hace</b>${esc(P.fn)}</div>${full?`<div><b>Conexión</b>${esc(P.con)}</div>`:''}</div>`}
+function exInfo(m){const X=EX[m];if(!X)return'';return`<div class="dt"><div><b>Cómo lo detecta</b>${esc(X.d)}</div><div><b>Cuándo se activa</b>${esc(X.c)}</div><div><b>Causas probables</b><ul>${X.k.map(c=>`<li>${esc(c)}</li>`).join('')}</ul></div>${X.p.length?`<div><b>Piezas afectadas (toca para ver dónde están)</b><div class="pl">${X.p.map(pBtn).join('')}</div></div>`:''}</div>`}
+function partCard(k){const P=PARTS[k];return`<article class="c pd" id="pc-${k}"><div class="ch"><span class="code" style="font-size:24px">${esc(k==='A4P'?'A4P/A5P':k==='REACTOR'?'Reactor':k==='STOP'?'Válvulas':k)}</span><span class="tag tv">${esc(P.t)}</span></div>
+  <div class="nm">${esc(P.n)}</div>${partInfo(k,1)}
+  ${P.m1.length?`<div class="dt"><div><b>Lo ves en el Modo 1</b><div class="pl">${P.m1.map(n=>`<button class="pb" data-m1="${n}"><b>1-${n}</b> · ${esc(M1.find(x=>x[0]===n)[1])}</button>`).join('')}</div></div></div>`:''}
+  ${P.err.length?`<div class="dt"><div><b>Códigos de error relacionados</b><div class="pl">${P.err.map(c=>`<button class="pb" data-dec="${c}"><b>${c}</b> · ${esc((ERR.mains.find(x=>x[0]===c)||[0,''])[1])}</button>`).join('')}</div></div></div>`:''}
+  <div class="row"><button class="sb" data-part="${k}">Ver en el dibujo</button></div></article>`}
+function views(){
+  const mk=(v)=>Object.entries(PARTS).filter(([k,P])=>P.v===v&&P.x).filter(([k],i,a)=>!(['A3P','A4P','A7P','REACTOR','Q1LD'].includes(k))).map(([k,P])=>`<g class="mk${selPart===k||(selPart&&['A3P','A4P','A7P','REACTOR','Q1LD'].includes(selPart)&&k==='A1P')?' on':''}" data-part="${k}" tabindex="0" role="button" aria-label="${esc(P.n)}"><circle cx="${P.x}" cy="${P.y}" r="${k.length>4?17:14}"/><text x="${P.x}" y="${P.y+3.5}" text-anchor="middle">${esc(k==='A1P'?'Caja':k==='STOP'?'Válv':k==='E1HC'?'E1HC':k)}</text></g>`).join('');
+  const zA=['Y7E','R13T'].includes(selPart),zB=PARTS[selPart]&&PARTS[selPart].v==='B';
+  return`<div class="views wide"><div class="vw"><h3>Vista frontal (sin paneles)</h3>
+  <svg viewBox="0 0 400 500" role="img" aria-label="Vista frontal de la unidad"><rect x="20" y="20" width="360" height="470" rx="8" fill="none" stroke="currentColor" stroke-width="3"/>
+  <circle cx="125" cy="70" r="44" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="2"/><circle cx="285" cy="70" r="44" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="2"/>
+  <rect x="30" y="110" width="16" height="360" fill="currentColor" fill-opacity=".12"/><text x="38" y="300" font-size="11" fill="currentColor" fill-opacity=".6" transform="rotate(-90 38 300)" text-anchor="middle">serpentín</text>
+  <rect x="150" y="120" width="110" height="60" rx="4" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-opacity=".4"/><text x="205" y="196" font-size="11" text-anchor="middle" fill="currentColor" fill-opacity=".7">caja eléctrica (placas)</text>
+  <rect x="165" y="345" width="90" height="105" rx="30" fill="currentColor" fill-opacity=".1" stroke="currentColor" stroke-opacity=".5"/><text x="210" y="440" font-size="11" text-anchor="middle" fill="currentColor" fill-opacity=".7">compresor</text>
+  <rect x="300" y="300" width="45" height="140" rx="20" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-opacity=".4"/><text x="322" y="295" font-size="11" text-anchor="middle" fill="currentColor" fill-opacity=".7">acumulador</text>
+  <rect class="zn" x="118" y="225" width="44" height="95" ${zA?'style="stroke-width:4"':''}/><text x="140" y="220" font-size="12" font-weight="700" text-anchor="middle" fill="var(--red)">Zona A</text>
+  <rect class="zn" x="118" y="325" width="44" height="80" ${zB?'style="stroke-width:4"':''}/><text x="140" y="418" font-size="12" font-weight="700" text-anchor="middle" fill="var(--red)">Zona B</text>
+  ${mk('F')}</svg><p class="note">Frente de la unidad. Zona A = parte alta del grupo del recibidor (Y7E, R13T). Zona B = parte baja (R3T, R4T, R5T, R6T, R7T, R16T, Y4E).</p></div>
+  <div class="vw"><h3>Vista superior (sin tapa)</h3>
+  <svg viewBox="0 0 400 300" role="img" aria-label="Vista superior de la unidad"><rect x="20" y="20" width="360" height="260" rx="8" fill="none" stroke="currentColor" stroke-width="3"/>
+  <circle cx="300" cy="190" r="48" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-opacity=".4"/><text x="300" y="250" font-size="11" text-anchor="middle" fill="currentColor" fill-opacity=".7">compresor</text>
+  <rect class="zn" x="150" y="150" width="50" height="70"/><text x="175" y="235" font-size="11" text-anchor="middle" fill="var(--red)">corte W-W</text>
+  <text x="200" y="275" font-size="12" text-anchor="middle" fill="currentColor" fill-opacity=".7">▼ frente de la unidad</text>
+  ${mk('S')}</svg><p class="note">Visto desde arriba, con el frente abajo. Dibujo simplificado y aproximado, hecho a partir de las págs. 76–77 del manual de servicio.</p></div></div>`}
+let reg={};try{reg=JSON.parse(localStorage.getItem('reyq168-registro')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('reyq168-registro',JSON.stringify(reg))}catch(e){}};
+let tab='m1';
+const seq1=n=>`BS1 ×1 → BS2 ×${n}${n?'':' (ninguna)'} → BS3 para ver → BS1 para salir`;
+const seq2=n=>`Mantener BS1 5 s → BS2 ×${n}${n?'':' (ninguna)'} → BS3 → BS2 hasta el valor → BS3 → BS3 → BS1`;
+
+let open1=false;
+function cardM1([n,a,b,u]){return `<article class="c">
+      <div class="ch"><span class="code">1-${n}</span><span class="tag tv">Solo ver · ${esc(u)}</span></div>
+      <div class="nm">${esc(a)}</div><p class="d">${esc(b)}</p>
+      ${M1X[n]?`<details class="more"${open1?' open':''}><summary>Explicación detallada</summary><div class="dt">
+        ${M1X[n].s?M1X[n].s.map(k=>`<div><b>Lo mide</b><div class="pl">${pBtn(k)}</div></div>${partInfo(k)}`).join(''):''}
+        <div><b>Cómo interpretarlo</b>${esc(M1X[n].u)}</div>
+        ${M1X[n].l?`<div class="lim"><b>Límites del manual</b>${esc(M1X[n].l)}</div>`:''}
+        ${M1X[n].r?`<div><b>Referencia</b>${esc(M1X[n].r)} <span class="note">(calculado por saturación del R-410A, no viene del manual)</span></div>`:''}</div></details>`:''}
+      <div class="seq">${seq1(n)}</div>
+      <div class="row"><button class="sb" data-sim="1,${n}">Simular</button>${n>=17&&n<=19?'<button class="sb" data-dec="">Decodificar error</button>':''}</div></article>`}
+const cardM2=([n,a,b,o,df,w])=>{
+      const cur=reg[n];const ch=cur!==undefined&&cur!==df;
+      const list=o.length>16?`<li><b>${o[0][0]}–${o[o.length-1][0]}</b><span>Dirección ${o[0][0]} a ${o[o.length-1][0]}${df===null?' · fábrica: no indicado en el manual':' · fábrica: '+df}</span></li>`:o.map(([v,t])=>`<li${v===df?' class="df"':''}><b>${v}</b><span>${esc(t)}</span></li>`).join('');
+      return `<article class="c${w?' w':''}">
+      <div class="ch"><span class="code">2-${n}</span><span class="tag tp">Programable</span>${ch?'<span class="chg">Cambiado</span>':''}</div>
+      <div class="nm">${esc(a)}</div><p class="d">${esc(b)}</p>
+      <ul class="opts">${list}</ul>${w?`<div class="warn">${esc(w)}</div>`:''}
+      <div class="seq">${seq2(n)}</div>
+      <div class="row"><select data-reg="${n}" aria-label="Valor en esta unidad [2-${n}]"><option value="">Valor en esta unidad: sin anotar</option>${o.map(([v,t])=>`<option value="${v}"${cur===v?' selected':''}>${v} — ${esc(t)}</option>`).join('')}</select>
+      <button class="sb" data-sim="2,${n}">Simular</button></div></article>`};
+// ---------- práctica ----------
+const POOL=ERR.subs.filter(x=>['M','SIS'].includes(x[3])&&partsFor(x[0],x[2]).length&&EX[x[0]]);
+let PR=null,pScore=[0,0],pTick=0;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function findSub(q){const t=String(q).toUpperCase().replace(/[^A-Z0-9]/g,'');if(t.length<4)return null;const m=t.slice(0,2),sub=t.slice(2,4);
+  return ERR.subs.find(y=>y[0]===m&&y[1]===sub&&y[3]==='M')||ERR.subs.find(y=>y[0]===m&&y[1]===sub)||null}
+function newPrac(x,typed){x=x||POOL[Math.floor(Math.random()*POOL.length)];let pp=partsFor(x[0],x[2]);if(!pp.length&&EX[x[0]])pp=EX[x[0]].p;
+  if(pp.length){const ok=pp[0];const others=shuffle(Object.keys(PARTS).filter(k=>!pp.includes(k))).slice(0,2);PR={x,ok,kind:'p',opts:shuffle([ok,...others]),ans:null,typed}}
+  else{PR={x,ok:x[3],kind:'l',opts:['M','S1','S2','SIS','I'],ans:null,typed}}}
+const pName=k=>PR.kind==='l'?LOCN[k]:`<b>${esc(k==='A4P'?'A4P/A5P':k==='REACTOR'?'Reactor':k==='STOP'?'Válvulas de servicio':k)}</b> · ${esc(PARTS[k].n)}`;
+function pracBody(){const x=PR.x,a=PR.ans!==null;
+  return`<div class="ptop"><span class="loc ${x[3]}">${esc(x[0])}-${esc(x[1])}</span> <b>${a?esc(x[2]):'¿Qué significa?'}</b></div>
+  <div class="pdisp" id="pdisp" aria-label="Código ${esc(x[0])}-${esc(x[1])}"></div>
+  <p class="pq">${PR.kind==='p'?'¿Qué pieza está fallando?':'¿En qué unidad está la falla?'}</p>
+  <div class="po">${PR.opts.map(k=>`<button data-pa="${k}" class="${a?(k===PR.ok?'ok':k===PR.ans?'no':''):''}"${a?' disabled':''}>${PR.kind==='p'?pName(k):esc(LOCN[k])}</button>`).join('')}</div>
+  ${a?`<div class="pres ${PR.ans===PR.ok?'ok':'no'}">${PR.ans===PR.ok?'¡Correcto!':'No. La respuesta es '+(PR.kind==='p'?esc(PARTS[PR.ok].n):esc(LOCN[PR.ok]))}</div>${subDetail(x[0],x)}`:'<p class="note">El display alterna código principal y sub-código, igual que en la placa.</p>'}
+  <div class="row"><button class="sb" data-pn="1">Otro ejemplo al azar</button>${a?`<button class="sb" data-pr="1">Repetir este</button>`:''}</div>`}
+function pracCard(){if(!PR){const f=findSub(decQ);newPrac(f,!!f)}
+  return`<article class="c pr" id="prac"><div class="ch"><span class="code" style="font-size:24px">Practicar</span><span class="pscore" id="pscore">${pScore[0]} de ${pScore[1]} correctas</span></div>
+  <label class="pl2" for="pq">Escribe el código que quieres practicar</label>
+  <div class="pin"><input id="pq" placeholder="Ej. LC-19" autocomplete="off" value="${PR&&PR.typed?esc(PR.x[0]+'-'+PR.x[1]):''}"><span class="note" id="pmsg"></span></div>
+  <div id="pbody">${pracBody()}</div></article>`}
+function pracUpd(){const b=document.getElementById('pbody');if(!b)return;b.innerHTML=pracBody();const sc=document.getElementById('pscore');if(sc)sc.textContent=`${pScore[0]} de ${pScore[1]} correctas`;drawPrac()}
+function pracFrom(q,src){const f=findSub(q);const m=document.getElementById('pmsg');
+  if(f){newPrac(f,true);pracUpd();if(m)m.textContent='';if(src!=='pq'){const pi=document.getElementById('pq');if(pi)pi.value=f[0]+'-'+f[1]}}
+  else if(m&&src==='pq')m.textContent=String(q).replace(/[^A-Za-z0-9]/g,'').length>=4?'No encuentro ese código en la tabla del manual.':''}
+function drawPrac(){const d=document.getElementById('pdisp');if(!d||!PR)return;const t=(pTick%2?PR.x[1]:PR.x[0]).padStart(3,' ');d.innerHTML=[...t].map(c=>`<span>${c===' '?'':esc(c)}</span>`).join('')}
+setInterval(()=>{pTick++;drawPrac()},1000);
+function render(){
+  const q=$('#q').value.trim().toLowerCase(),only=$('#onlyChg').checked;
+  const hit=(t)=>!q||t.toLowerCase().includes(q);
+  let h='';
+  if(tab==='err'){
+    const dec=`<div class="pair wide"><article class="c dec"><div><div class="nm" style="font-size:20px;margin-bottom:8px">Decodificar error</div>
+      <input id="decq" value="${esc(decQ)}" placeholder="E3-02" aria-label="Código y sub-código" autocomplete="off" inputmode="text">
+      <ol class="how"><li>En el display de la placa el error alterna cada 1 s: <b>código principal</b> ↔ <b>sub-código</b>.</li>
+      <li>Los anteriores se leen en <b>[1-17]</b>, <b>[1-18]</b> y <b>[1-19]</b> (BS1 ×1 → BS2 ×17 → BS3).</li>
+      <li>El sub-código indica la ubicación: maestra, esclava 1, esclava 2 o sistema. Su REYQ168 es módulo único, así que sus códigos de exterior son siempre de la <b>maestra</b>.</li>
+      <li>Si el error viene de una interior (U4-03, U9, F4-14), la unidad exacta se ve en su control remoto.</li>
+      <li>Ya corregida la falla, <b>BS3</b> borra el código y reintenta.</li></ol></div>
+      <div class="res" id="decr">${decode(decQ)}</div></article>${pracCard()}</div>`;
+    const byM=ERR.mains.filter(mn=>{const ss=ERR.subs.filter(x=>x[0]===mn[0]);return hit(`${mn[0]} ${mn[1]} ${ss.map(x=>mn[0]+'-'+x[1]+' '+x[2]+' '+LOCS[x[3]]).join(' ')}`)});
+    h=dec+byM.map(mn=>{const ss=ERR.subs.filter(x=>x[0]===mn[0]);const so=ERR.sol[mn[0]];
+      return`<article class="c"><div class="ch"><span class="code">${esc(mn[0])}</span><span class="tag tv">${esc(GRPN[mn[2]])}</span></div>
+      <div class="nm">${esc(mn[1])}</div><div class="seq">Luz ${esc(mn[3])} · manual de servicio pág. ${esc(mn[4])}</div>
+      ${ss.length?`<ul class="sublist">${ss.map(x=>`<li class="sr" role="button" tabindex="0" aria-expanded="false" data-sub="${esc(x[0])}|${esc(x[1])}|${esc(x[3])}"><b>${esc(x[1])}</b><span>${esc(x[2])}</span><span class="lc ${x[3]}">${esc(LOCS[x[3]])} ▾</span></li>`).join('')}</ul>`:'<p class="note">Sin sub-códigos en la tabla del manual.</p>'}
+      ${typeof so==='string'?`<div class="sol"><b>Qué revisar:</b> ${esc(so)}</div>`:''}
+      ${EX[mn[0]]?`<details class="more"><summary>Cómo lo detecta, causas y piezas</summary>${exInfo(mn[0])}</details>`:''}
+      <div class="row"><button class="sb" data-dec="${esc(mn[0])}">Decodificar</button></div></article>`}).join('');
+    $('#list').innerHTML=h;const di=$('#decq');di.addEventListener('input',()=>{decQ=di.value;$('#decr').innerHTML=decode(decQ);pracFrom(decQ,'dec')});const pqi=$('#pq');pqi.addEventListener('input',()=>pracFrom(pqi.value,'pq'));pqi.addEventListener('focus',()=>pqi.select());drawPrac();di.addEventListener('focus',()=>di.select());di.addEventListener('mouseup',e=>e.preventDefault(),{once:true});return;
+  }
+  if(tab==='pz'){
+    const ks=Object.keys(PARTS).filter(k=>{const P=PARTS[k];return hit(`${k} ${P.n} ${P.t} ${P.loc} ${P.fn} ${P.con} ${P.err.join(' ')} ${P.m1.map(n=>'1-'+n).join(' ')}`)});
+    const sel=selPart&&PARTS[selPart]?partCard(selPart).replace('class="c pd"','class="c pd wide"'):'<p class="note wide">Toca un punto rojo del dibujo o una tarjeta para ver dónde está la pieza, qué hace y qué errores la afectan.</p>';
+    $('#list').innerHTML=views()+sel+(ks.filter(k=>k!==selPart).map(partCard).join('')||'<p class="empty">Ninguna pieza coincide.</p>');return;
+  }
+  if(tab==='m1'){
+    open1=!!q;const ex1=q.match(/^1-(\d+)$/);h=M1.filter(([n,a,b,u])=>ex1?n===+ex1[1]:hit(`1-${n} [1-${n}] ${a} ${b} ${u}`)).map(cardM1).join('');
+  }else{
+    h=M2.filter(p=>{const[n,a,b,o]=p;const ch=reg[n]!==undefined&&reg[n]!==p[4];return(!only||ch)&&hit(`2-${n} [2-${n}] ${a} ${b} ${o.map(x=>x[1]).join(' ')}`)}).map(cardM2).join('');
+  }
+  $('#list').innerHTML=h||'<p class="empty">Ningún parámetro coincide con la búsqueda.</p>';
+}
+
+// ---------- simulador ----------
+const S={m:0,n:0,view:0,edit:null,conf:0,val:{}};
+M2.forEach(p=>S.val[p[0]]=p[4]??0);
+function disp(txt,dots=[],blink=false){
+  const t=(txt+'   ').slice(0,3);
+  $('#disp').innerHTML=[...t].map((c,i)=>`<span class="dg${c===' '?' off':''}${blink?' blink':''}">${c===' '?'8':esc(c)}${dots.includes(i)?'<span class="dp">.</span>':''}</span>`).join('');
+}
+const p2=n=>M2.find(p=>p[0]===n);
+function name(){if(S.m===1){const p=M1.find(x=>x[0]===S.n);return p?p[1]:'(código sin uso en Modo 1)'}const p=p2(S.n);return p?p[1]:'(código sin uso en Modo 2)'}
+function draw(){
+  const st=$('#st');
+  if(!S.m){disp('   ');st.textContent='Display apagado: operación normal. Pulse BS1 o mantenga BS1 5 s.';return}
+  if(!S.view){disp(S.m+String(S.n).padStart(2,' '),[0]);st.textContent=`[${S.m}-${S.n}] ${name()} — BS3 para ver el valor.`;return}
+  if(S.m===1){const v=DEMO[S.n];if(Array.isArray(v)){const sh=v[altI%2];disp(sh.padStart(3,' '));const x=ERR.subs.find(y=>y[0]===v[0]&&y[1]===v[1]);st.textContent=`[1-${S.n}] ejemplo ${v[0]}-${v[1]}: ${x?x[2]+' · '+LOCS[x[3]]:''}. Alterna código/sub-código cada 1 s.`;return}disp(v===undefined?'---':String(v).slice(-3).padStart(3,' '));st.textContent=`[1-${S.n}] ${name()}: lectura de ejemplo. BS1 para salir.`;return}
+  const p=p2(S.n);if(!p){disp('---');st.textContent='Código no usado. BS1 para salir.';return}
+  const v=S.edit??S.val[S.n];const t=(p[3].find(o=>o[0]===v)||[0,''])[1];
+  disp(String(v).padStart(3,' '),[],S.edit!==null);
+  st.textContent=S.conf?`Valor ${v} fijado (${t}). BS3 otra vez para aplicar.`:`[2-${S.n}] = ${v}: ${t}. BS2 cambia, BS3 fija.`;
+}
+let altI=0;setInterval(()=>{if(S.m===1&&S.view&&Array.isArray(DEMO[S.n])){altI++;draw()}},1000);
+function b1(){S.m?(S.m=0):(S.m=1);S.n=0;S.view=0;S.edit=null;S.conf=0;draw()}
+function b2(){if(!S.m)return;if(!S.view){S.n=(S.n+1)%(S.m===1?57:99)}else if(S.m===2){const p=p2(S.n);if(!p)return;const vs=p[3].map(o=>o[0]);const c=S.edit??S.val[S.n];S.edit=vs[(vs.indexOf(c)+1)%vs.length];S.conf=0}draw()}
+function b3(){if(!S.m)return;if(!S.view){S.view=1;draw();return}if(S.m===2){if(S.edit!==null&&!S.conf){S.conf=1}else if(S.conf){S.val[S.n]=S.edit;S.edit=null;S.conf=0;S.view=0}}draw()}
+let ht=null,held=false;const hb=$('#hold');
+$('#b1').addEventListener('pointerdown',()=>{held=false;hb.style.transition='width 5s linear';hb.style.width='100%';ht=setTimeout(()=>{held=true;S.m=2;S.n=0;S.view=0;S.edit=null;S.conf=0;draw()},5000)});
+const up=()=>{clearTimeout(ht);hb.style.transition='none';hb.style.width='0'};
+$('#b1').addEventListener('pointerup',up);$('#b1').addEventListener('pointerleave',up);
+$('#b1').addEventListener('click',()=>{if(held){held=false;return}b1()});
+$('#b2').addEventListener('click',b2);$('#b3').addEventListener('click',b3);
+
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',ev=>{if(ev.isTrusted)$('#q').value='';tab=b.dataset.t;document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));$('#onlyChg').parentElement.style.display=tab==='m2'?'':'none';render()}));
+$('#q').addEventListener('input',()=>{const v=$('#q').value.trim();if(tab==='err'&&/^[a-z][0-9a-z][\s-]?\d{0,2}$/i.test(v)&&ERR.mains.some(m=>m[0]===v.slice(0,2).toUpperCase())){decQ=v;const f=findSub(v);if(f)newPrac(f,true)}render()});$('#onlyChg').addEventListener('change',render);
+$('#list').addEventListener('change',e=>{const s=e.target.closest('[data-reg]');if(!s)return;const n=+s.dataset.reg;if(s.value==='')delete reg[n];else reg[n]=+s.value;save();render()});
+function goPart(k){selPart=k;if(tab!=='pz'){document.querySelector('[data-t=pz]').click()}else render();setTimeout(()=>{const v=document.querySelector('.views');v&&v.scrollIntoView({behavior:'smooth',block:'start'})},30)}
+function toggleSub(li){const nx=li.nextElementSibling;if(nx&&nx.classList.contains('sx')){nx.remove();li.setAttribute('aria-expanded','false');return}
+  const[m,sub,lc]=li.dataset.sub.split('|');const x=ERR.subs.find(y=>y[0]===m&&y[1]===sub&&y[3]===lc);if(!x)return;
+  const d=document.createElement('li');d.className='sx';d.innerHTML=subDetail(m,x);li.after(d);li.setAttribute('aria-expanded','true')}
+document.addEventListener('keydown',e=>{const sr=e.target.closest&&e.target.closest('.sr');if(sr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggleSub(sr);return}const g=e.target.closest&&e.target.closest('g[data-part]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();goPart(g.dataset.part)}});
+document.addEventListener('click',e=>{const pa=e.target.closest('[data-pa]');if(pa&&PR&&PR.ans===null){PR.ans=pa.dataset.pa;pScore[1]++;if(PR.ans===PR.ok)pScore[0]++;pracUpd();return}
+  const pn=e.target.closest('[data-pn]');if(pn){newPrac();const pi=document.getElementById('pq');if(pi)pi.value='';pracUpd();$('#prac').scrollIntoView({behavior:'smooth',block:'start'});return}
+  const pr=e.target.closest('[data-pr]');if(pr){newPrac(PR.x,PR.typed);pracUpd();return}
+  const sr=e.target.closest('.sr');if(sr){toggleSub(sr);return}const gp=e.target.closest('[data-part]');if(gp){goPart(gp.dataset.part);return}
+  const g1=e.target.closest('[data-m1]');if(g1){$('#q').value='1-'+g1.dataset.m1;if(tab!=='m1'){document.querySelector('[data-t=m1]').click()}else render();setTimeout(()=>$('#list').scrollIntoView({behavior:'smooth'}),30);return}
+  const dd=e.target.closest('[data-dec]');if(dd){decQ=dd.dataset.dec?dd.dataset.dec+'-':'';if(tab!=='err'){document.querySelector('[data-t=err]').click()}render();const di=$('#decq');di.focus();di.setSelectionRange(99,99);di.scrollIntoView({behavior:'smooth',block:'center'});return}const b=e.target.closest('[data-sim]');if(!b)return;const[m,n]=b.dataset.sim.split(',').map(Number);Object.assign(S,{m,n,view:0,edit:null,conf:0});draw();$('#disp').scrollIntoView({behavior:'smooth',block:'center'})});
+$('#copy').addEventListener('click',async()=>{const ks=Object.keys(reg).map(Number).sort((a,b)=>a-b);
+  const txt='REYQ168XAYDU — valores del Modo 2 anotados\n'+(ks.length?ks.map(n=>{const p=p2(n);const t=(p[3].find(o=>o[0]===reg[n])||[0,''])[1];return`[2-${n}] = ${reg[n]} (${t})${reg[n]!==p[4]?'  ← distinto de fábrica':''}`}).join('\n'):'(sin valores anotados)');
+  try{await navigator.clipboard.writeText(txt);$('#msg').textContent='Registro copiado.'}catch(e){$('#msg').textContent='No se pudo copiar en este visor.'}});
+$('#reset').addEventListener('click',()=>{reg={};save();render();$('#msg').textContent='Registro borrado.'});
+$('#onlyChg').parentElement.style.display='none';
+$('#chips').innerHTML=CHIPS.map(c=>`<button class="chip" type="button">${esc(c)}</button>`).join('');
+$('#chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;$('#askq').value=c.textContent;ask(c.textContent)});
+$('#askf').addEventListener('submit',e=>{e.preventDefault();ask($('#askq').value)});
+if(location.hash==='#errores'){document.querySelector('[data-t=err]').click()}
+render();draw();
+}
+</script>
+<script>
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+</script>
+</body>
+</html>
